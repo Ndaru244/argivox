@@ -53,8 +53,7 @@ pub fn connect_metrics(
     processes: &ProcessPage,
     apps: &AppsPage,
     performance: &PerformancePage,
-    interval: &gtk4::DropDown,
-    compact: &gtk4::ToggleButton,
+    (interval, compact): (&gtk4::DropDown, &gtk4::ToggleButton),
 ) {
     let (commands, receiver) = mpsc::channel();
     let latest = Arc::new(Mutex::new(None));
@@ -104,8 +103,7 @@ pub fn connect_metrics(
         Err(error) => {
             eprintln!("Could not start metrics worker: {error}");
             summary.set_text(tr("Could not start system monitoring"));
-            apps
-                .dashboard()
+            apps.dashboard()
                 .status
                 .set_text(tr("Monitoring unavailable"));
             apps.dashboard().status.set_visible(true);
@@ -238,8 +236,7 @@ fn display_metrics(
         Ok(snapshot) => snapshot,
         Err(error) => {
             summary.set_text(tr("Could not read system information"));
-            apps
-                .dashboard()
+            apps.dashboard()
                 .status
                 .set_text(tr("Monitoring unavailable"));
             apps.dashboard().status.set_visible(true);
@@ -261,9 +258,7 @@ fn display_metrics(
     if apps.dashboard().page.is_mapped()
         && let Some(&(time, Some(sample))) = snapshot.history.back()
     {
-        apps
-            .dashboard()
-            .update(time, sample, &snapshot.overview);
+        apps.dashboard().update(time, sample, &snapshot.overview);
     }
     if let Some(rows) = snapshot.processes {
         if processes.is_mapped() {

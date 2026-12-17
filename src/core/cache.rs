@@ -26,8 +26,14 @@ mod tests {
     fn app_cache_expires_and_separates_reused_pids() {
         let mut cache = HashMap::new();
         let now = Instant::now();
-        let id = ProcessIdentity { pid: 42, start_ticks: 1 };
-        let reused = ProcessIdentity { start_ticks: 2, ..id };
+        let id = ProcessIdentity {
+            pid: 42,
+            start_ticks: 1,
+        };
+        let reused = ProcessIdentity {
+            start_ticks: 2,
+            ..id
+        };
         let first = cached_app_id(&mut cache, id, now, || Some("app".into()));
         assert_eq!(first.as_deref(), Some("app"));
         assert_eq!(cached_app_id(&mut cache, id, now, || unreachable!()), first);

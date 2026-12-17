@@ -3,10 +3,10 @@ use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use gtk4 as gtk;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gio, glib, pango};
+use gtk4 as gtk;
 
 use super::overview::Dashboard;
 use crate::core::models::{AppGroup, ProcessSample, ProcessSamples};
@@ -18,15 +18,26 @@ use crate::utils::format::{percent, size};
 fn skipped_details(skipped: Vec<(u32, TargetError)>) -> String {
     let mut groups = BTreeMap::new();
     for (pid, reason) in skipped {
-        groups.entry(reason.message()).or_insert_with(Vec::new).push(pid);
+        groups
+            .entry(reason.message())
+            .or_insert_with(Vec::new)
+            .push(pid);
     }
     let mut lines = Vec::new();
     for (reason, mut pids) in groups {
         pids.sort_unstable();
-        let mut ids = pids.iter().take(4).map(u32::to_string).collect::<Vec<_>>().join(", ");
+        let mut ids = pids
+            .iter()
+            .take(4)
+            .map(u32::to_string)
+            .collect::<Vec<_>>()
+            .join(", ");
         if pids.len() > 4 {
             let more = pids.len() - 4;
-            ids.push_str(&localized_format!(" and {more} more", " dan {more} lainnya"));
+            ids.push_str(&localized_format!(
+                " and {more} more",
+                " dan {more} lainnya"
+            ));
         }
         lines.push(format!("PID {ids} — {reason}"));
     }
@@ -341,7 +352,10 @@ impl AppsPage {
             };
             let Some(targets) = targets.filter(|targets| targets.len() > 0) else {
                 gtk::AlertDialog::builder()
-                    .message(localized_format!("Cannot close {name}", "Tidak dapat menutup {name}"))
+                    .message(localized_format!(
+                        "Cannot close {name}",
+                        "Tidak dapat menutup {name}"
+                    ))
                     .detail(skipped)
                     .build()
                     .show(Some(&window));
@@ -549,7 +563,10 @@ mod tests {
             (65, TargetError::Ancestor),
         ]);
         assert_eq!(details.lines().count(), 2);
-        assert!(details.contains(&format!("PID 8, 42 — {}", TargetError::SessionGroup.message())));
+        assert!(details.contains(&format!(
+            "PID 8, 42 — {}",
+            TargetError::SessionGroup.message()
+        )));
         assert!(details.contains(&format!("PID 65 — {}", TargetError::Ancestor.message())));
         assert!(skipped_details(Vec::new()).is_empty());
     }

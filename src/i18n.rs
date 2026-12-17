@@ -159,9 +159,7 @@ pub fn tr(text: &str) -> &str {
         "Ending processes is disabled while Argivox runs as root." => {
             "Penghentian proses dinonaktifkan saat Argivox berjalan sebagai root."
         }
-        "This PID is reserved for the system." => {
-            "PID ini khusus untuk sistem."
-        }
+        "This PID is reserved for the system." => "PID ini khusus untuk sistem.",
         "The process uses a different user ID." => {
             "Proses ini menggunakan ID pengguna yang berbeda."
         }

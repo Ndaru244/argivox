@@ -4,9 +4,9 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use super::{Hardware, devices, number, text};
-use crate::utils::format::{size, speed};
 use crate::core::models::Detail;
 use crate::i18n::tr;
+use crate::utils::format::{size, speed};
 
 impl Hardware {
     pub(super) fn internet(&mut self, now: Instant) -> Vec<Detail> {

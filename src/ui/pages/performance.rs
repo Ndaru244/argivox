@@ -7,11 +7,11 @@ use gtk::subclass::prelude::*;
 use gtk::{cairo, glib, pango};
 use gtk4 as gtk;
 
+use crate::core::history::{Metric, PlotData, SystemHistory, TimeRange, first_point, plot_points};
+use crate::core::models::{CpuUsage, Detail, Details, Section};
 use crate::ui::components::chart::{Spark, draw_series};
 use crate::ui::components::progress::level_bar;
 use crate::ui::components::tabs::tabs;
-use crate::core::models::{CpuUsage, Detail, Details, Section};
-use crate::core::history::{Metric, PlotData, SystemHistory, TimeRange, first_point, plot_points};
 use crate::utils::format::{GIB, cpu_text, memory_text, percent, speed};
 
 impl TimeRange {
@@ -338,7 +338,9 @@ impl PerformancePage {
                 if let Some(target) = target.upgrade() {
                     if source.is_active() {
                         target.set_active(true);
-                    } else if let Some(first) = target.prev_sibling().and_downcast::<gtk::ToggleButton>() {
+                    } else if let Some(first) =
+                        target.prev_sibling().and_downcast::<gtk::ToggleButton>()
+                    {
                         first.set_active(true);
                     }
                 }
@@ -455,10 +457,9 @@ impl PerformancePage {
                     .details
                     .iter()
                     .find(|(section, _)| *section == details.section)
+                && let Some(&(time, _)) = self.state().data.borrow().history.back()
             {
-                if let Some(&(time, _)) = self.state().data.borrow().history.back() {
-                    panel.update(&details, time);
-                }
+                panel.update(&details, time);
             }
             self.refresh();
         }
@@ -679,5 +680,11 @@ fn draw_chart(
     }
 
     context.translate(left, top);
-    draw_series(context, area.color(), width, height, plot_points(data, metric))
+    draw_series(
+        context,
+        area.color(),
+        width,
+        height,
+        plot_points(data, metric),
+    )
 }

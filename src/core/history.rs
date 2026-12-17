@@ -77,7 +77,10 @@ pub fn first_point(history: &SystemHistory, range: TimeRange) -> usize {
         .saturating_sub(1)
 }
 
-pub fn plot_points(data: &PlotData, metric: Metric) -> impl Iterator<Item = Option<(f64, f64)>> + '_ {
+pub fn plot_points(
+    data: &PlotData,
+    metric: Metric,
+) -> impl Iterator<Item = Option<(f64, f64)>> + '_ {
     let now = data.history.back().map(|(time, _)| *time);
     let seconds = data.range.duration().as_secs_f64();
     data.history

@@ -67,8 +67,9 @@ pub fn present(app: &Application) {
     let heading = Label::new(Some(tr("Overview")));
     heading.add_css_class("heading");
     let title = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-    let bytes =
-        glib::Bytes::from_static(include_bytes!("../../assets/io.github.Ndaru244.Argivox.png"));
+    let bytes = glib::Bytes::from_static(include_bytes!(
+        "../../assets/io.github.Ndaru244.Argivox.png"
+    ));
     match gdk::Texture::from_bytes(&bytes) {
         Ok(texture) => {
             let icon = gtk4::Image::from_paintable(Some(&texture));
@@ -87,7 +88,14 @@ pub fn present(app: &Application) {
     let compact = gtk4::ToggleButton::with_label(tr("Compact Mode"));
     header.pack_start(&compact);
     let (settings, interval, layout) = settings_menu(&processes, dashboard, &overlay);
-    let sidebar = sidebar::build(&pages, dashboard, &performance, &heading, &compact, &settings);
+    let sidebar = sidebar::build(
+        &pages,
+        dashboard,
+        &performance,
+        &heading,
+        &compact,
+        &settings,
+    );
     content.prepend(&sidebar);
     settings
         .bind_property("active", &compact, "sensitive")
@@ -147,8 +155,7 @@ pub fn present(app: &Application) {
         &processes,
         &apps,
         &performance,
-        &interval,
-        &compact,
+        (&interval, &compact),
     );
     window.present();
 }

@@ -123,7 +123,13 @@ pub fn run(commands: Receiver<Command>, publish: impl Fn(u64, Result<Snapshot, s
         if let Some(View::Overview { cards, .. }) = view {
             for (section, enabled) in Section::ALL.into_iter().zip(cards).skip(2) {
                 if enabled {
-                    overview.push(hardware.sample(section, system, sampled_at, previous_cpu, false));
+                    overview.push(hardware.sample(
+                        section,
+                        system,
+                        sampled_at,
+                        previous_cpu,
+                        false,
+                    ));
                 }
             }
         }
