@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify Argivox
+    runs-on: ubuntu-24.04
+    container: rust:1.95-trixie
+    timeout-minutes: 30
+    steps:
+      - name: Prepare disposable CI container
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends libgtk-4-dev desktop-file-utils shellcheck
+          rustup component add rustfmt clippy
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check packaging
+        run: |
+          shellcheck packaging/*.sh
+          desktop-file-validate assets/io.github.Ndaru244.Argivox.desktop
+      - name: Check formatting
+        run: cargo fmt --all --check
+      - name: Run Clippy
+        if: ${{ !cancelled() }}
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Run tests
+        if: ${{ !cancelled() }}
+        run: cargo test --locked --all-targets
+      - name: Build release
+        if: ${{ !cancelled() }}
+        run: cargo build --release --locked

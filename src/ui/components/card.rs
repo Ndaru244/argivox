@@ -78,7 +78,8 @@ impl Card {
             self.title.append(&self.value);
         } else {
             self.title.remove(&self.value);
-            self.panel.insert_child_after(&self.value, Some(&self.title));
+            self.panel
+                .insert_child_after(&self.value, Some(&self.title));
         }
     }
 }

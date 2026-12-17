@@ -1,9 +1,9 @@
 use sysinfo::System;
 
 use super::{Hardware, devices, number, text};
-use crate::utils::format::temperature;
 use crate::core::models::Detail;
 use crate::i18n::tr;
+use crate::utils::format::temperature;
 
 impl Hardware {
     pub(super) fn cpu(&mut self, system: &System, ready: bool) -> Vec<Detail> {

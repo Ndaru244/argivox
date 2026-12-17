@@ -9,9 +9,9 @@ use gtk::{gdk, gio, glib, pango};
 use gtk4 as gtk;
 
 use super::apps::DesktopApps;
-use crate::utils::format::{percent, size};
 use crate::core::models::{ProcessIdentity, ProcessSample, ProcessSamples, ancestry};
 use crate::system::process_target::{ProcessTarget, TargetError, check_target, display_text};
+use crate::utils::format::{percent, size};
 
 mod imp {
     use super::*;
@@ -367,7 +367,10 @@ impl ProcessPage {
             filtered,
             filter,
             sorter: sorter.upcast(),
-            columns: view.sorter().and_downcast::<gtk::ColumnViewSorter>().unwrap(),
+            columns: view
+                .sorter()
+                .and_downcast::<gtk::ColumnViewSorter>()
+                .unwrap(),
             cpu_column: cpu,
             memory_column: memory,
             selection: selection.clone(),
@@ -546,7 +549,8 @@ impl ProcessPage {
         let mut decorate = |row: &ProcessRow, sample: &ProcessSample| {
             if let Some(parents) = &parents
                 && let path = ancestry(row.pid(), parents)
-                && *row.imp().path.borrow() != path {
+                && *row.imp().path.borrow() != path
+            {
                 row.imp().path.replace(path);
                 paths_changed = true;
             }

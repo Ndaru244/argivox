@@ -1,9 +1,9 @@
 use sysinfo::System;
 
 use super::{devices, text};
-use crate::utils::format::{memory_text, size};
 use crate::core::models::Detail;
 use crate::i18n::tr;
+use crate::utils::format::{memory_text, size};
 
 pub(super) fn sample(system: &System) -> Vec<Detail> {
     if system.total_memory() == 0 {

@@ -50,12 +50,16 @@ impl TargetError {
         match self {
             Self::Exited => tr("Process already exited"),
             Self::PermissionDenied => tr("Permission denied"),
-            Self::SelfProcess => tr("Argivox protects its own process. Use the window close button."),
+            Self::SelfProcess => {
+                tr("Argivox protects its own process. Use the window close button.")
+            }
             Self::Root => tr("Ending processes is disabled while Argivox runs as root."),
             Self::ReservedPid => tr("This PID is reserved for the system."),
             Self::OtherUser => tr("The process uses a different user ID."),
             Self::Ancestor => tr("This process is in the chain that launched Argivox."),
-            Self::SessionLeader => tr("This process leads a session. Ending it may disconnect other processes."),
+            Self::SessionLeader => {
+                tr("This process leads a session. Ending it may disconnect other processes.")
+            }
             Self::SystemGroup => tr("Argivox protects processes in system service groups."),
             Self::SessionGroup => tr("Argivox protects processes in login session groups."),
             Self::AppChanged => tr("The process no longer matches this app."),
@@ -82,7 +86,10 @@ pub fn process_identity(pid: u32) -> Result<(ProcessIdentity, String), TargetErr
     if !alive {
         return Err(TargetError::Exited);
     }
-    Ok((ProcessIdentity { pid, start_ticks }, display_text(&String::from_utf8_lossy(name))))
+    Ok((
+        ProcessIdentity { pid, start_ticks },
+        display_text(&String::from_utf8_lossy(name)),
+    ))
 }
 
 pub fn display_text(text: &str) -> String {
@@ -235,18 +242,34 @@ mod tests {
         let (own_identity, _) = process_identity(std::process::id()).unwrap();
         assert_eq!(check_target(own_identity), Err(TargetError::SelfProcess));
         assert_eq!(
-            check_target(ProcessIdentity { pid: 1, start_ticks: 0 }),
+            check_target(ProcessIdentity {
+                pid: 1,
+                start_ticks: 0
+            }),
             Err(TargetError::ReservedPid)
         );
         assert_eq!(
-            group_protection("0::/user.slice/user-1000.slice/user@1000.service/session.slice/dbus-broker.service"),
+            group_protection(
+                "0::/user.slice/user-1000.slice/user@1000.service/session.slice/dbus-broker.service"
+            ),
             Some(TargetError::SessionGroup)
         );
-        assert_eq!(group_protection("0::/session-3.scope"), Some(TargetError::SessionGroup));
-        assert_eq!(group_protection("0::/system.slice/test.service"), Some(TargetError::SystemGroup));
-        assert_eq!(group_protection("0::/init.scope"), Some(TargetError::SystemGroup));
         assert_eq!(
-            group_protection("0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-org.gnome.TextEditor.scope"),
+            group_protection("0::/session-3.scope"),
+            Some(TargetError::SessionGroup)
+        );
+        assert_eq!(
+            group_protection("0::/system.slice/test.service"),
+            Some(TargetError::SystemGroup)
+        );
+        assert_eq!(
+            group_protection("0::/init.scope"),
+            Some(TargetError::SystemGroup)
+        );
+        assert_eq!(
+            group_protection(
+                "0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-org.gnome.TextEditor.scope"
+            ),
             None
         );
         if current_uid() == 0 {

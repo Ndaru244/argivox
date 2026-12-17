@@ -1,9 +1,9 @@
 use sysinfo::Gpus;
 
 use super::{Hardware, devices, number};
-use crate::utils::format::{memory_text, power, size, temperature};
 use crate::core::models::Detail;
 use crate::i18n::tr;
+use crate::utils::format::{memory_text, power, size, temperature};
 
 impl Hardware {
     pub(super) fn gpu(&mut self, detailed: bool) -> Vec<Detail> {

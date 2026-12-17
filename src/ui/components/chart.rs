@@ -17,7 +17,11 @@ pub fn draw_series(
     if width <= 0.0 || height <= 0.0 {
         return Ok(());
     }
-    let (r, g, b) = (color.red().into(), color.green().into(), color.blue().into());
+    let (r, g, b) = (
+        color.red().into(),
+        color.green().into(),
+        color.blue().into(),
+    );
     ctx.rectangle(0.0, -1.0, width, height + 2.0);
     ctx.clip();
     ctx.set_source_rgba(r, g, b, 0.06);
@@ -137,8 +141,13 @@ mod tests {
     fn chart_fill_stops_at_missing_samples() {
         let mut surface = cairo::ImageSurface::create(cairo::Format::ARgb32, 120, 60).unwrap();
         let ctx = cairo::Context::new(&surface).unwrap();
-        let points = [Some((0.0, 0.9)), Some((0.25, 0.9)), None,
-                      Some((0.75, 0.9)), Some((1.0, 0.9))];
+        let points = [
+            Some((0.0, 0.9)),
+            Some((0.25, 0.9)),
+            None,
+            Some((0.75, 0.9)),
+            Some((1.0, 0.9)),
+        ];
         draw_series(&ctx, gtk::gdk::RGBA::BLUE, 120.0, 60.0, points.into_iter()).unwrap();
         drop(ctx);
         let pixels = surface.data().unwrap();

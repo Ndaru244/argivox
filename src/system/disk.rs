@@ -1,9 +1,9 @@
 use std::path::Path;
 
 use super::Hardware;
-use crate::utils::format::size;
 use crate::core::models::Detail;
 use crate::i18n::tr;
+use crate::utils::format::size;
 
 impl Hardware {
     pub(super) fn disks() -> Vec<Detail> {
@@ -68,5 +68,4 @@ mod tests {
         assert_eq!(storage_level(0, 0), None);
         assert_eq!(storage_level(100, 101), None);
     }
-
 }

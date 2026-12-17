@@ -214,10 +214,13 @@ mod tests {
             stale,
             member(std::process::id()),
         ]);
-        assert_eq!(skipped, vec![
-            (children[2].id(), TargetError::AppChanged),
-            (std::process::id(), TargetError::SelfProcess),
-        ]);
+        assert_eq!(
+            skipped,
+            vec![
+                (children[2].id(), TargetError::AppChanged),
+                (std::process::id(), TargetError::SelfProcess),
+            ]
+        );
         assert_eq!(targets.len(), 2);
         assert!(targets.terminate().is_empty());
         for child in &mut children[..2] {
@@ -241,7 +244,10 @@ mod tests {
     #[test]
     fn overview_removes_exited_processes_from_sysinfo() {
         let mut system = System::new().unwrap();
-        let mut child = std::process::Command::new("sleep").arg("10").spawn().unwrap();
+        let mut child = std::process::Command::new("sleep")
+            .arg("10")
+            .spawn()
+            .unwrap();
         let pid = Pid::from_u32(child.id());
         let kind = ProcessRefreshKind::nothing().without_tasks();
         system.refresh_processes_specifics(ProcessesToUpdate::Some(&[pid]), true, kind);

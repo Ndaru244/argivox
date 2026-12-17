@@ -83,10 +83,8 @@ pub(super) fn settings_menu(
     users.append(&users_label);
     users.append(&other_users);
 
-    let (density_tabs, density) =
-        tabs([tr("Comfortable"), tr("Compact")], tr("Density"));
-    let (layout_tabs, layout) =
-        tabs(["Horizontal", tr("Vertical")], tr("Compact layout"));
+    let (density_tabs, density) = tabs([tr("Comfortable"), tr("Compact")], tr("Density"));
+    let (layout_tabs, layout) = tabs(["Horizontal", tr("Vertical")], tr("Compact layout"));
     let controls = gtk4::SizeGroup::new(gtk4::SizeGroupMode::Horizontal);
     for (name, control) in [
         (tr("Theme"), theme.upcast_ref::<gtk4::Widget>()),

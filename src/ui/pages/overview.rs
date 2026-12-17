@@ -220,9 +220,8 @@ impl Dashboard {
                         .map(|g| {
                             let note = g.summary.clone().unwrap_or_default();
                             (
-                                g.level.map_or(tr("Unavailable").into(), |v| {
-                                    percent(v * 100.0)
-                                }),
+                                g.level
+                                    .map_or(tr("Unavailable").into(), |v| percent(v * 100.0)),
                                 note,
                                 g.level,
                             )

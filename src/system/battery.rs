@@ -1,7 +1,7 @@
 use super::{devices, number, text};
-use crate::utils::format::power;
 use crate::core::models::Detail;
 use crate::i18n::tr;
+use crate::utils::format::power;
 
 pub(super) fn batteries(detailed: bool) -> Vec<Detail> {
     devices("/sys/class/power_supply")
