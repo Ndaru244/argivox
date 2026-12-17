@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argivox · Linux System Monitor for Fedora</title>
+<meta name="description" content="Argivox is a GTK4 system monitor and task manager for Linux. View CPU, memory, GPU, disk, network, and battery usage. Tested on Fedora 45 x86_64.">
+<link rel="canonical" href="https://ndaru244.github.io/argivox/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Argivox">
+<meta property="og:title" content="Argivox · Linux System Monitor for Fedora">
+<meta property="og:description" content="Argivox is a GTK4 system monitor and task manager for Linux. View CPU, memory, GPU, disk, network, and battery usage. Tested on Fedora 45 x86_64.">
+<meta property="og:url" content="https://ndaru244.github.io/argivox/">
+<meta property="og:image" content="https://ndaru244.github.io/argivox/overview.png">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="660">
+<meta property="og:image:alt" content="Argivox Overview with hardware graphs and apps ranked by CPU usage">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Argivox · Linux System Monitor for Fedora">
+<meta name="twitter:description" content="Argivox is a GTK4 system monitor and task manager for Linux. View CPU, memory, GPU, disk, network, and battery usage. Tested on Fedora 45 x86_64.">
+<meta name="twitter:image" content="https://ndaru244.github.io/argivox/overview.png">
+<meta name="twitter:image:alt" content="Argivox Overview with hardware graphs and apps ranked by CPU usage">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Argivox",
+  "description": "Argivox is a GTK4 system monitor and task manager for Linux. View CPU, memory, GPU, disk, network, and battery usage. Tested on Fedora 45 x86_64.",
+  "url": "https://ndaru244.github.io/argivox/",
+  "image": "https://ndaru244.github.io/argivox/overview.png",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Linux",
+  "softwareVersion": "0.1.0",
+  "license": "https://github.com/Ndaru244/argivox/blob/HEAD/LICENSE",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<link rel="icon" href="argivox.png">
+<style>
+* { box-sizing: border-box }
+:root { color-scheme: dark; --accent: #56e4c9; --line: #2b373d; --muted: #b5c3ca }
+body { margin: auto; width: min(1120px, 90%); background: #0b1115; color: #f1f6f7; font: 16px/1.6 system-ui, sans-serif }
+a { color: var(--accent); text-underline-offset: 4px }
+a:hover { color: white }
+:focus-visible { outline: 3px solid #f3bc62; outline-offset: 4px }
+nav, footer, .links, .brand, figcaption, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px }
+nav, footer, figcaption { justify-content: space-between }
+nav, footer { padding: 22px 0; font-size: .94rem }
+html { --nav-height: 81px; scroll-padding-top: calc(var(--nav-height) + 12px) }
+main { padding-top: var(--nav-height) }
+nav {
+  position: fixed; inset: 0 0 auto; z-index: 10;
+  padding-inline: max(5%, (100% - 1120px) / 2);
+  background: #0b1115; border-bottom: 1px solid var(--line);
+}
+nav a, .actions a { text-decoration: none }
+.brand { gap: 10px; color: white; font-size: 1.2rem; font-weight: 700 }
+.links a { color: #d6e0e5 }
+.links a:hover { color: var(--accent) }
+section, footer { border-top: 1px solid var(--line) }
+header, section { display: grid; gap: clamp(24px, 5vw, 72px); padding: clamp(36px, 6vw, 80px) 0 }
+header { grid-template-columns: 2fr 3fr; align-items: center; position: relative; isolation: isolate }
+header::before {
+  content: ""; position: absolute; inset: 0 -5%; z-index: -2;
+  background: radial-gradient(ellipse at 75% 50%, #0ba9902b, transparent 60%);
+}
+.trace { position: absolute; bottom: 0; width: 100%; height: 72px; z-index: -1; pointer-events: none }
+.trace path { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: .36 }
+.trace path:first-child { stroke: #699cfe; opacity: .26 }
+.links a { position: relative; padding: 6px 0 }
+.links a::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 2px;
+  background: var(--accent); transform: scaleX(0); transform-origin: left;
+}
+.links a:is(:hover,:focus-visible)::after { transform: scaleX(1) }
+.actions .primary { display: inline-flex; align-items: center; gap: 10px }
+.actions a:not(.primary):hover { border-color: var(--accent) }
+figure > a { display: block; cursor: zoom-in }
+dialog { padding: 0; background: #101519; border: 1px solid #465451; border-radius: 14px; max-width: 95vw; max-height: 95dvh }
+dialog::backdrop { background: #03070aeb }
+dialog img { display: block; width: min(94vw, 960px); height: auto; max-height: 82dvh; object-fit: contain }
+dialog form { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px }
+dialog button { font: inherit; border: none; color: var(--accent); background: transparent; padding: 8px; cursor: pointer }
+dialog button:hover { color: white }
+h2::before { content: ""; display: block; width: 36px; height: 3px; background: var(--accent); margin-bottom: 16px }
+.grid > div { border-top: 1px solid var(--line); padding-top: 16px }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; list-style: none }
+summary::-webkit-details-marker { display: none }
+summary::after { content: ""; flex: none; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-right: 6px }
+details[open] summary::after { transform: rotate(225deg) }
+@keyframes enter {
+  from { opacity: 0; transform: translateY(14px) }
+  to { opacity: 1; transform: translateY(0) }
+}
+@keyframes draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+@keyframes expand { from { opacity: 0; transform: scale(.96) } }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth }
+  header > div, figure, .reveal { animation: enter .55s cubic-bezier(.2,.75,.25,1) backwards }
+  figure { animation-delay: .1s }
+  .trace path { stroke-dasharray: 1; animation: draw 1.6s ease-out backwards }
+  .trace path:first-child { animation-delay: .18s }
+  .actions a, figure img, .links a::after, summary::after { transition: transform .22s ease, background-color .22s, border-color .22s }
+  .actions a:hover { transform: translateY(-2px) }
+  .actions a:active { transform: scale(.98) }
+  figure a:is(:hover,:focus-visible) img { transform: translateY(-4px); border-color: var(--accent) }
+  dialog[open] { animation: expand .22s ease-out }
+  details[open] > :not(summary) { animation: enter .25s ease-out }
+  @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
+    details::details-content {
+      display: block; overflow: clip; height: 0; interpolate-size: allow-keywords;
+      transition: height .3s ease, content-visibility .3s allow-discrete;
+    }
+    details[open]::details-content { height: auto }
+  }
+}
+section { grid-template-columns: 1fr 2.3fr }
+header > *, section > * { min-width: 0 }
+h1, h2, h3, p, figure { margin: 0 }
+h1, h2 { line-height: 1.12; letter-spacing: -.045em }
+h1 { font-size: clamp(3.6rem, 7vw, 5.8rem); margin: 12px 0 }
+h2 { font-size: clamp(1.8rem, 3vw, 2.35rem) }
+h3 { margin: 32px 0 8px; font-size: 1.22rem }
+p, figcaption { color: var(--muted) }
+p + p { margin-top: 14px }
+header p { font-size: 1.15rem; max-width: 34ch }
+small { color: var(--accent); font: 600 .88rem monospace }
+.actions { margin: 28px 0 12px; gap: 12px }
+.actions a { padding: 11px 18px; border-radius: 8px; font-weight: 650; border: 1px solid #43535a }
+.actions .primary { color: #092a26; background: var(--accent); border-color: transparent }
+.actions .primary:hover { background: #9af6e3 }
+figure img { display: block; width: 100%; height: auto; border: 1px solid #465451; border-radius: 12px; box-shadow: 0 14px 38px #0004 }
+figcaption { margin-top: 12px; font-size: .88rem }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 36px }
+.grid p { margin-top: 4px }
+pre { overflow: auto; background: #192228; border: 1px solid var(--line); border-radius: 8px; padding: 16px; font-size: .92rem; line-height: 1.75 }
+p code { color: #e1f4ef; overflow-wrap: anywhere }
+details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 20px }
+summary { cursor: pointer; color: var(--accent); font-weight: 600 }
+details p { margin-top: 12px }
+@media (max-width: 820px) {
+  header, section { grid-template-columns: 1fr }
+  header p { max-width: none }
+  .trace { height: 32px }
+  nav, .links { gap: 14px }
+}
+@media (max-width: 560px) {
+  html { --nav-height: 104px }
+  nav { padding-block: 10px }
+  .grid { grid-template-columns: 1fr; gap: 18px }
+  .links { width: 100%; justify-content: space-between; font-size: .86rem; gap: 6px }
+  .actions a { padding: 10px 13px }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem }
+}
+@media (max-width: 380px) {
+  nav { display: grid; grid-template-columns: auto 1fr auto; gap: 8px }
+  .links { display: contents }
+  .links a:last-child { grid-area: 1 / 3 }
+  .brand { grid-column: 1 / 3 }
+  .links a { text-align: center }
+  .actions a { width: 100%; text-align: center; justify-content: center }
+}
+</style>
+<nav aria-label="Main">
+<a class="brand" href="#overview"><img src="argivox.png" width="34" height="34" alt="">Argivox</a>
+<div class="links">
+<a href="#install">Installation</a>
+<a href="#features">Features</a>
+<a href="#contribute">Contributing</a>
+<a href="https://github.com/Ndaru244/argivox">GitHub ↗</a>
+</div>
+</nav>
+<main>
+<header id="overview">
+<svg class="trace" aria-hidden="true" viewBox="0 0 1120 72" preserveAspectRatio="none">
+<path pathLength="1" d="M0 52H58L94 48L137 54L180 34L212 42L254 38L296 53L356 50L392 56L440 39L479 47L530 49L581 24L616 38L648 32L679 43L730 46L785 37L836 56L902 51L938 29L980 43L1032 36L1060 52H1120"/>
+<path pathLength="1" d="M0 59H88L123 56L166 58L218 47L251 52L282 32L318 43L346 40L380 54L422 56L467 48L505 57L553 53L600 56L642 43L672 48L705 20L740 42L763 33L817 50L869 42L905 55L963 52L1004 57L1057 49L1090 54H1120"/>
+</svg>
+<div>
+<small>0.1.0 · Fedora 45 · x86_64</small>
+<h1>Argivox</h1>
+<p>A Linux system monitor for tracking hardware activity and resource usage by app and process.</p>
+<div class="actions">
+<a class="primary" href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0-1.fc45.x86_64.rpm"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download RPM</a>
+<a href="#manual">Manual install</a>
+</div>
+</div>
+<figure>
+<a href="overview.png"><img src="overview.png" width="960" height="660" alt="Argivox Overview showing CPU, memory, GPU, disk, network and battery graphs above a list of apps ranked by CPU usage"></a>
+<figcaption>Overview <a href="overview.png">Enlarge preview</a></figcaption>
+</figure>
+</header>
+<section id="install">
+<h2>Installation</h2>
+<div>
+<p>Tested on a single Fedora Workstation 45 x86_64 system with GNOME 51.2 on Wayland. Other environments remain unverified.</p>
+<p>Remove any manual installation before switching to the RPM to avoid duplicate launchers.</p>
+<h3>Fedora 45 RPM</h3>
+<p><a href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0-1.fc45.x86_64.rpm">Download the RPM</a> and run this command as an administrator from the download folder. DNF installs the required dependencies.</p>
+<pre tabindex="0"><code>dnf install ./argivox-0.1.0-1.fc45.x86_64.rpm</code></pre>
+<p>Open Argivox from the application menu or run <code>argivox</code>. To uninstall, run <code>dnf remove argivox</code> as an administrator.</p>
+<details>
+<summary>Verify the RPM signature and checksum (optional)</summary>
+<p>If the system requires signature checks for local packages, complete these steps before installation. Save the <a href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0-1.fc45.x86_64.rpm.sha256">SHA-256 checksum</a> and <a href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-public.asc">public key</a> in the same folder as the RPM.</p>
+<pre tabindex="0"><code>sha256sum -c argivox-0.1.0-1.fc45.x86_64.rpm.sha256 &amp;&amp;
+gpg --show-keys --fingerprint argivox-public.asc</code></pre>
+<p>Continue only if the checksum passes and the full fingerprint matches the trusted signing key.</p>
+<p>2400 7569 9BB2 079A 834A 194E 8EB6 8DCA 20F4 4A81</p>
+<p>Run the following commands as an administrator. Importing the key adds it to the system RPM trust database.</p>
+<pre tabindex="0"><code>rpmkeys --import argivox-public.asc &amp;&amp;
+rpmkeys --checksig --verbose argivox-0.1.0-1.fc45.x86_64.rpm</code></pre>
+<p>Check that the signature and digests are valid before running the installation command above.</p>
+</details>
+<h3 id="manual">Manual installation without root access</h3>
+<a href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0.tar.gz">Download tar.gz</a> · <a href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0.tar.gz.sha256">SHA-256</a>
+<p>Use Fedora Workstation 45 on x86_64 with GTK 4.12 or later. Save the archive and checksum in a new, empty folder, then run these commands there.</p>
+<pre tabindex="0"><code>sha256sum -c argivox-0.1.0.tar.gz.sha256 &amp;&amp;
+tar -xzf argivox-0.1.0.tar.gz &amp;&amp;
+cd argivox-0.1.0 &amp;&amp;
+./install.sh</code></pre>
+<p>Open Argivox from the application menu or run <code>~/.local/bin/argivox</code>. Keep the extracted folder. To uninstall or prepare for an upgrade, run this command from that folder.</p>
+<pre tabindex="0"><code>./install.sh uninstall</code></pre>
+<details>
+<summary>Test environment and results</summary>
+<p>The test system used GTK 4.24.2 and glibc 2.44. Fastfetch reported a Ryzen 7 7445HS, 14.87 GiB of RAM, a Radeon 740M, and a GeForce RTX 3050 Laptop GPU.</p>
+<p>The RPM was installed and removed in an isolated root using a copy of the Fedora RPM database with scripts and triggers disabled. Installation through DNF and launching from the desktop menu remain untested.</p>
+<p>The tar.gz smoke test covered installation, rejection of a duplicate install, a 12-second run, and removal. GPU sensor accuracy, extended sessions, KDE Plasma, X11, ARM, and other distributions remain unverified.</p>
+</details>
+</div>
+</section>
+<section id="features">
+<h2>Features</h2>
+<div class="grid">
+<div><strong>Overview</strong><p>System graphs and a list of apps ranked by CPU or memory usage.</p></div>
+<div><strong>Apps</strong><p>Resource usage grouped by application, with search by name or PID.</p></div>
+<div><strong>Processes</strong><p>A sortable process list with search, tree view, pinned processes, and process details.</p></div>
+<div><strong>Hardware</strong><p>CPU, memory, GPU, disk, network, and battery data, where available.</p></div>
+<div><strong>Compact Mode</strong><p>A smaller window with horizontal and vertical layouts.</p></div>
+<div><strong>Settings</strong><p>Theme, display density, graph range, and refresh intervals of 1, 2, or 5 seconds.</p></div>
+</div>
+</section>
+<section id="contribute">
+<h2>Contributing</h2>
+<div>
+<strong>Build requirements</strong>
+<p>Linux, Git, stable Rust 1.95 or later with Cargo, a C compiler and linker, pkg-config, and GTK 4.12 or later with development files (gtk4-devel on Fedora). Use rustfmt for formatting checks.</p>
+<h3>Build and run</h3>
+<pre tabindex="0"><code>git clone https://github.com/Ndaru244/argivox.git
+cd argivox
+cargo check --locked --all-targets
+cargo run --locked</code></pre>
+<h3>Before submitting changes</h3>
+<p>Close the application and run these checks.</p>
+<pre tabindex="0"><code>cargo fmt --check
+cargo test --locked --all-targets</code></pre>
+<p>For a code change, push a branch to your fork and open a pull request. Describe the change, how you tested it, and any checks you skipped. Include a screenshot for visible UI changes.</p>
+<p>For a bug report, include steps to reproduce it, expected and actual behavior, distribution, CPU architecture, desktop environment, display server, and GTK version. Remove personal details from logs. <a href="https://github.com/Ndaru244/argivox/issues">Open an issue</a>.</p>
+</div>
+</section>
+</main>
+<footer><a href="https://github.com/Ndaru244/argivox/blob/HEAD/LICENSE">MIT License · 2026 Ndaru244</a><a href="https://github.com/Ndaru244/argivox/releases">Release history ↗</a></footer>
+<dialog aria-label="Argivox Overview">
+<form method="dialog"><strong>Overview</strong><button autofocus>Close</button></form>
+</dialog>
+<script>
+const nav = document.querySelector("nav")
+if ("ResizeObserver" in window) {
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--nav-height", nav.offsetHeight + "px")
+  }).observe(nav)
+}
+const preview = document.querySelector("dialog")
+if (preview.showModal) {
+  preview.append(document.querySelector("figure img").cloneNode())
+  for (const link of document.querySelectorAll("figure a")) {
+    link.setAttribute("aria-haspopup", "dialog")
+    link.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      preview.showModal()
+    })
+  }
+  preview.addEventListener("click", event => {
+    if (event.target === preview) preview.close()
+  })
+}
+if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      entry.target.classList.add("reveal")
+      observer.unobserve(entry.target)
+    }
+  })
+  for (const item of document.querySelectorAll("h2, .grid > div")) {
+    if (item.getBoundingClientRect().top >= innerHeight) observer.observe(item)
+  }
+}
+</script>
+</html>

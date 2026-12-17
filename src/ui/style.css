@@ -1,0 +1,67 @@
+@define-color monitor_accent @theme_selected_bg_color;
+@define-color monitor_memory mix(@monitor_accent, #a358dc, 0.68);
+@define-color monitor_disk mix(@monitor_accent, @warning_color, 0.85);
+@define-color monitor_battery mix(@monitor_accent, #83b329, 0.8);
+.overview, .hardware-card {
+    border-radius: 14px;
+    border: 1px solid alpha(currentColor, 0.12);
+    padding: 16px;
+    background-color: alpha(@theme_base_color, 0.72);
+}
+.overview {
+    font-weight: bold;
+    font-size: 1.1em;
+    background-image: linear-gradient(110deg, alpha(@monitor_accent, 0.16), alpha(@monitor_accent, 0.04));
+}
+.hardware-card .heading, .drawer .heading { font-size: 1.18em; }
+.drawer {
+    background-color: @theme_bg_color;
+    border-left: 1px solid alpha(currentColor, 0.18);
+    padding: 20px;
+}
+.shade { background-color: rgba(0,0,0,0.26); }
+columnview listview row { padding: 4px 6px; }
+columnview header button { padding: 9px; font-weight: bold; }
+levelbar trough, levelbar block {
+    border-radius: 999px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    min-height: 8px;
+    background-image: none;
+}
+levelbar trough { background-color: alpha(currentColor, 0.12); }
+levelbar block.empty { background-color: transparent; }
+levelbar block.filled { min-width: 8px; }
+.tabs button { padding: 5px 10px; }
+.tabs button:checked {
+    background-image: none;
+    background-color: @monitor_accent;
+    color: @theme_selected_fg_color;
+}
+.monitor-chart.CPU { color: mix(@monitor_accent, @theme_fg_color, 0.24); }
+.monitor-chart.Memory { color: @monitor_memory; }
+.monitor-chart.GPU { color: mix(@monitor_accent, #21ac6d, 0.72); }
+.monitor-chart.Network { color: mix(@monitor_accent, #00acc1, 0.64); }
+.monitor-chart.Disk { color: @monitor_disk; }
+.monitor-chart.Battery { color: @monitor_battery; }
+.dashboard { padding: 16px; }
+.dashboard flowboxchild, .devices flowboxchild { padding: 0; }
+button.hardware-card:hover { background-color: alpha(@monitor_accent,0.12); border-color: alpha(@monitor_accent,0.65); }
+button.hardware-card:focus-visible { outline: 2px solid @monitor_accent; outline-offset: -3px; }
+.hardware-card .dim-label, .drawer .dim-label { opacity: 0.76; }
+.hardware-card, columnview, .overview, .drawer { font-feature-settings: 'tnum'; }
+.reading { font-weight: bold; font-size: 1.32em; }
+.sidebar { padding: 12px 8px; background-color: alpha(currentColor,0.035); }
+.sidebar button { padding: 8px 14px; }
+.sidebar button:checked label { font-weight: bold; }
+.dense .hardware-card, .mini .hardware-card { padding: 8px; }
+.dense columnview listview row { padding: 0 4px; }
+.dense .sidebar button { padding: 5px 10px; }
+.mini .dashboard { padding: 7px; }
+.mini .reading, .mini .hardware-card .heading { font-size: 0.95em; }
+.mini button.hardware-card { padding: 6px 8px; border-radius: 10px; }
+.mini flowboxchild { padding: 0; }
+levelbar.Memory block.filled { background-color: @monitor_memory; border-color: @monitor_memory; }
+levelbar.Disk block.filled { background-color: @monitor_disk; border-color: @monitor_disk; }
+levelbar.Battery block.filled { background-color: @monitor_battery; border-color: @monitor_battery; }

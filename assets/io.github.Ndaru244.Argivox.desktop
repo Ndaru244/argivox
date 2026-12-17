@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Argivox
+GenericName=System Monitor
+GenericName[id]=Pemantau Sistem
+Comment=Monitor hardware usage and manage running processes
+Comment[id]=Pantau penggunaan perangkat keras dan kelola proses yang berjalan
+Exec=argivox
+Icon=io.github.Ndaru244.Argivox
+Terminal=false
+Categories=System;Monitor;
+Keywords=CPU;Memory;GPU;Disk;Network;Battery;Processes;Task Manager;
+Keywords[id]=CPU;Memori;GPU;Penyimpanan;Jaringan;Baterai;Proses;Pengelola Tugas;
