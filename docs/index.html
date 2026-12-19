@@ -5,14 +5,19 @@
 <title>Argivox · Linux System Monitor for Fedora</title>
 <meta name="description" content="Argivox is a GTK4 system monitor for Linux. Shows CPU, memory, GPU, disk, network, and battery data. Tested only on Fedora 45 x86_64.">
 <link rel="canonical" href="https://ndaru244.github.io/argivox/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Ndaru244">
+<meta name="theme-color" content="#0b1115">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Argivox">
+<meta property="og:locale" content="en">
 <meta property="og:title" content="Argivox · Linux System Monitor for Fedora">
 <meta property="og:description" content="Argivox is a GTK4 system monitor for Linux. Shows CPU, memory, GPU, disk, network, and battery data. Tested only on Fedora 45 x86_64.">
 <meta property="og:url" content="https://ndaru244.github.io/argivox/">
 <meta property="og:image" content="https://ndaru244.github.io/argivox/overview.png">
 <meta property="og:image:width" content="960">
 <meta property="og:image:height" content="660">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="Argivox Overview with hardware graphs and apps ranked by CPU usage">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Argivox · Linux System Monitor for Fedora">
@@ -30,6 +35,21 @@
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Fedora 45 x86_64",
   "softwareVersion": "0.1.0",
+  "downloadUrl": "https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0-1.fc45.x86_64.rpm",
+  "softwareRequirements": "GTK 4.12 or later",
+  "sameAs": "https://github.com/Ndaru244/argivox",
+  "featureList": ["System overview graphs", "Resource usage grouped by app", "Sortable process list with search and tree view", "CPU, memory, GPU, disk, network, and battery data", "Compact mode"],
+  "screenshot": [
+    "https://ndaru244.github.io/argivox/screenshots/overview.webp",
+    "https://ndaru244.github.io/argivox/screenshots/apps.webp",
+    "https://ndaru244.github.io/argivox/screenshots/processes.webp",
+    "https://ndaru244.github.io/argivox/screenshots/cpu.webp",
+    "https://ndaru244.github.io/argivox/screenshots/memory.webp",
+    "https://ndaru244.github.io/argivox/screenshots/gpu.webp",
+    "https://ndaru244.github.io/argivox/screenshots/disk.webp",
+    "https://ndaru244.github.io/argivox/screenshots/network.webp",
+    "https://ndaru244.github.io/argivox/screenshots/battery.webp"
+  ],
   "license": "https://github.com/Ndaru244/argivox/blob/HEAD/LICENSE",
   "offers": {
     "@type": "Offer",
@@ -38,7 +58,8 @@
   }
 }
 </script>
-<link rel="icon" href="argivox.png">
+<link rel="icon" type="image/png" sizes="512x512" href="argivox.png">
+<link rel="apple-touch-icon" href="argivox.png">
 <style>
 * { box-sizing: border-box }
 :root { color-scheme: dark; --accent: #56e4c9; --line: #2b373d; --muted: #b5c3ca }
@@ -136,6 +157,11 @@ figure img { display: block; width: 100%; height: auto; border: 1px solid #46545
 figcaption { margin-top: 12px; font-size: .88rem }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 36px }
 .grid p { margin-top: 4px }
+.grid h3, h3.sub { margin: 0; font-size: 1.05rem }
+.shots figure { margin-bottom: 14px }
+.shots figure img { box-shadow: none }
+h3.sub { margin: 40px 0 16px; color: var(--accent); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase }
+h3.sub:first-child { margin-top: 0 }
 pre { overflow: auto; background: #192228; border: 1px solid var(--line); border-radius: 8px; padding: 16px; font-size: .92rem; line-height: 1.75 }
 p code { color: #e1f4ef; overflow-wrap: anywhere }
 details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 20px }
@@ -233,14 +259,27 @@ cd argivox-0.1.0 &amp;&amp;
 </section>
 <section id="features">
 <h2>Features</h2>
+<div>
+<div class="grid shots">
+<div><figure><a href="screenshots/overview.webp"><img src="screenshots/overview.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Overview page"></a></figure><h3>Overview</h3><p>System graphs and a list of apps ranked by CPU or memory usage.</p></div>
+<div><figure><a href="screenshots/apps.webp"><img src="screenshots/apps.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Apps page"></a></figure><h3>Apps</h3><p>Resource usage grouped by application, with search by name or PID.</p></div>
+<div><figure><a href="screenshots/processes.webp"><img src="screenshots/processes.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Processes page"></a></figure><h3>Processes</h3><p>A sortable process list with search, tree view, pinned processes, and process details.</p></div>
+</div>
+<h3 class="sub">Hardware</h3>
+<div class="grid shots">
+<div><figure><a href="screenshots/cpu.webp"><img src="screenshots/cpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox CPU page"></a></figure><h3>CPU</h3><p>Total utilization, per-core load, frequency, and temperature.</p></div>
+<div><figure><a href="screenshots/memory.webp"><img src="screenshots/memory.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Memory page"></a></figure><h3>Memory</h3><p>Used, available, and free memory, swap, and zRAM.</p></div>
+<div><figure><a href="screenshots/gpu.webp"><img src="screenshots/gpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox GPU page"></a></figure><h3>GPU</h3><p>Utilization, temperature, power, and dedicated memory, where available.</p></div>
+<div><figure><a href="screenshots/disk.webp"><img src="screenshots/disk.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Disk page"></a></figure><h3>Disk</h3><p>Space used and available per mounted storage device.</p></div>
+<div><figure><a href="screenshots/network.webp"><img src="screenshots/network.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Network page"></a></figure><h3>Network</h3><p>Link state, download and upload rate, and totals per Wi-Fi and Ethernet interface.</p></div>
+<div><figure><a href="screenshots/battery.webp"><img src="screenshots/battery.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Battery page"></a></figure><h3>Battery</h3><p>Charge, health, power, and charge cycles, where available.</p></div>
+</div>
+<h3 class="sub">More</h3>
 <div class="grid">
-<div><strong>Overview</strong><p>System graphs and a list of apps ranked by CPU or memory usage.</p></div>
-<div><strong>Apps</strong><p>Resource usage grouped by application, with search by name or PID.</p></div>
-<div><strong>Processes</strong><p>A sortable process list with search, tree view, pinned processes, and process details.</p></div>
-<div><strong>Hardware</strong><p>CPU, memory, GPU, disk, network, and battery data, where available.</p></div>
-<div><strong>Compact Mode</strong><p>A smaller window with horizontal and vertical layouts.</p></div>
-<div><strong>Settings</strong><p>Theme, display density, graph range, and refresh intervals of 1, 2, or 5 seconds.</p></div>
-<div><strong>Limits</strong><p>Process action: End Process (SIGTERM) on own processes only. No per-process network, disk I/O, or GPU data. CPU temperature: k10temp, coretemp, zenpower only.</p></div>
+<div><h3>Compact Mode</h3><p>A smaller window with horizontal and vertical layouts.</p></div>
+<div><h3>Settings</h3><p>Theme, display density, graph range, and refresh intervals of 1, 2, or 5 seconds.</p></div>
+<div><h3>Limits</h3><p>Process action: End Process (SIGTERM) on own processes only. No per-process network, disk I/O, or GPU data. CPU temperature: k10temp, coretemp, zenpower only.</p></div>
+</div>
 </div>
 </section>
 <section id="contribute">
@@ -276,12 +315,20 @@ if ("ResizeObserver" in window) {
 }
 const preview = document.querySelector("dialog")
 if (preview.showModal) {
-  preview.append(document.querySelector("figure img").cloneNode())
+  const full = document.createElement("img")
+  full.width = 988
+  full.height = 689
+  preview.append(full)
   for (const link of document.querySelectorAll("figure a")) {
     link.setAttribute("aria-haspopup", "dialog")
     link.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
       event.preventDefault()
+      const thumb = link.closest("figure").querySelector("img")
+      full.src = link.href
+      full.alt = thumb.alt
+      preview.setAttribute("aria-label", thumb.alt)
+      preview.querySelector("strong").textContent = thumb.alt.replace(/^Argivox /, "")
       preview.showModal()
     })
   }
