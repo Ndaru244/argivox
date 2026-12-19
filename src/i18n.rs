@@ -123,6 +123,7 @@ pub fn tr(text: &str) -> &str {
         "Name" => "Nama",
         "Tree" => "Hierarki",
         "Pin" => "Sematkan",
+        "Pinned" => "Tersemat",
         "Unpin" => "Lepas sematan",
         "Details" => "Detail",
         "Close details" => "Tutup detail",

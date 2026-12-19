@@ -178,8 +178,6 @@ impl AppWidget {
                 row.append(&name);
                 row.append(&id);
                 let usage = AppReading::append_to(&row);
-                usage.cpu.set_selectable(true);
-                usage.memory.set_selectable(true);
                 self.children.append(&row);
                 self.rows.push((name, id, usage));
             }
