@@ -64,7 +64,7 @@ Run `./install.sh uninstall` from the extracted folder for the installed version
 
 ### Test coverage
 
-The 0.2.0 tar.gz was installed, tested manually, and removed. The manual test covered launching from the application menu, the Overview, Apps, and Processes views, search, sorting, End Process, minimizing and restoring the window, and closing it. Installing the RPM through DNF remains untested.
+The 0.2.0 tar.gz was installed, tested manually, and removed. The manual test covered launching from the application menu, the Overview, Apps, and Processes views, search, sorting, End Process, minimizing and restoring the window, and closing it. The 0.2.0 RPM was installed through DNF, and its signature, checksum, and installed files were verified.
 
 | Component | Test environment |
 | --- | --- |
