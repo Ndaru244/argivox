@@ -34,8 +34,8 @@
   "image": "https://ndaru244.github.io/argivox/screenshots/overview.png",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Fedora 45 x86_64",
-  "softwareVersion": "0.1.0",
-  "downloadUrl": "https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0-1.fc45.x86_64.rpm",
+  "softwareVersion": "0.2.0",
+  "downloadUrl": "https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0-1.fc45.x86_64.rpm",
   "softwareRequirements": "GTK 4.12 or later",
   "sameAs": "https://github.com/Ndaru244/argivox",
   "featureList": ["System overview graphs", "Resource usage grouped by app", "Sortable process list with search and tree view", "CPU, memory, GPU, disk, network, and battery data", "Compact mode"],
@@ -210,11 +210,11 @@ details p { margin-top: 12px }
 <path pathLength="1" d="M0 59H88L123 56L166 58L218 47L251 52L282 32L318 43L346 40L380 54L422 56L467 48L505 57L553 53L600 56L642 43L672 48L705 20L740 42L763 33L817 50L869 42L905 55L963 52L1004 57L1057 49L1090 54H1120"/>
 </svg>
 <div>
-<small>0.1.0 · Fedora 45 · x86_64</small>
+<small>0.2.0 · Fedora 45 · x86_64</small>
 <h1>Argivox</h1>
 <p>A Linux system monitor for tracking hardware activity and resource usage by app and process.</p>
 <div class="actions">
-<a class="primary" href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0-1.fc45.x86_64.rpm"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download RPM</a>
+<a class="primary" href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0-1.fc45.x86_64.rpm"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download RPM</a>
 <a href="#manual">Manual install</a>
 </div>
 </div>
@@ -229,35 +229,34 @@ details p { margin-top: 12px }
 <p>Tested on a single Fedora Workstation 45 x86_64 system with GNOME 51.2 on Wayland. Other environments remain unverified.</p>
 <p>Remove any manual installation before switching to the RPM to avoid duplicate launchers.</p>
 <h3>Fedora 45 RPM</h3>
-<p><a href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0-1.fc45.x86_64.rpm">Download the RPM</a> and run this command as an administrator from the download folder. DNF installs the required dependencies.</p>
-<pre tabindex="0"><code>dnf install ./argivox-0.1.0-1.fc45.x86_64.rpm</code></pre>
+<p><a href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0-1.fc45.x86_64.rpm">Download the RPM</a> and run this command as an administrator from the download folder. DNF installs the required dependencies.</p>
+<pre tabindex="0"><code>dnf install ./argivox-0.2.0-1.fc45.x86_64.rpm</code></pre>
 <p>Open Argivox from the application menu or run <code>argivox</code>. To uninstall, run <code>dnf remove argivox</code> as an administrator.</p>
 <details>
 <summary>Verify the RPM signature and checksum (optional)</summary>
-<p>If the system requires signature checks for local packages, complete these steps before installation. Save the <a href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0-1.fc45.x86_64.rpm.sha256">SHA-256 checksum</a> and <a href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-public.asc">public key</a> in the same folder as the RPM.</p>
-<pre tabindex="0"><code>sha256sum -c argivox-0.1.0-1.fc45.x86_64.rpm.sha256 &amp;&amp;
+<p>If the system requires signature checks for local packages, complete these steps before installation. Save the <a href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0-1.fc45.x86_64.rpm.sha256">SHA-256 checksum</a> and <a href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-public.asc">public key</a> in the same folder as the RPM.</p>
+<pre tabindex="0"><code>sha256sum -c argivox-0.2.0-1.fc45.x86_64.rpm.sha256 &amp;&amp;
 gpg --show-keys --fingerprint argivox-public.asc</code></pre>
 <p>Continue only if the checksum passes and the full fingerprint matches the trusted signing key.</p>
 <p>2400 7569 9BB2 079A 834A 194E 8EB6 8DCA 20F4 4A81</p>
 <p>Run the following commands as an administrator. Importing the key adds it to the system RPM trust database.</p>
 <pre tabindex="0"><code>rpmkeys --import argivox-public.asc &amp;&amp;
-rpmkeys --checksig --verbose argivox-0.1.0-1.fc45.x86_64.rpm</code></pre>
+rpmkeys --checksig --verbose argivox-0.2.0-1.fc45.x86_64.rpm</code></pre>
 <p>Check that the signature and digests are valid before running the installation command above.</p>
 </details>
 <h3 id="manual">Manual installation without root access</h3>
-<a href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0.tar.gz">Download tar.gz</a> · <a href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0.tar.gz.sha256">SHA-256</a>
+<a href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0.tar.gz">Download tar.gz</a> · <a href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0.tar.gz.sha256">SHA-256</a>
 <p>Use Fedora Workstation 45 on x86_64 with GTK 4.12 or later. Save the archive and checksum in a new, empty folder, then run these commands there.</p>
-<pre tabindex="0"><code>sha256sum -c argivox-0.1.0.tar.gz.sha256 &amp;&amp;
-tar -xzf argivox-0.1.0.tar.gz &amp;&amp;
-cd argivox-0.1.0 &amp;&amp;
+<pre tabindex="0"><code>sha256sum -c argivox-0.2.0.tar.gz.sha256 &amp;&amp;
+tar -xzf argivox-0.2.0.tar.gz &amp;&amp;
+cd argivox-0.2.0 &amp;&amp;
 ./install.sh</code></pre>
 <p>Open Argivox from the application menu or run <code>~/.local/bin/argivox</code>. Keep the extracted folder. To uninstall or prepare for an upgrade, run this command from that folder.</p>
 <pre tabindex="0"><code>./install.sh uninstall</code></pre>
 <details>
 <summary>Test environment and results</summary>
 <p>The test system used GTK 4.24.2 and glibc 2.44. Fastfetch reported a Ryzen 7 7445HS, 14.87 GiB of RAM, a Radeon 740M, and a GeForce RTX 3050 Laptop GPU.</p>
-<p>The RPM was installed and removed in an isolated root using a copy of the Fedora RPM database with scripts and triggers disabled. Installation through DNF and launching from the desktop menu remain untested.</p>
-<p>The tar.gz smoke test covered installation, rejection of a duplicate install, a 12-second run, and removal. GPU sensor accuracy, extended sessions, KDE Plasma, X11, ARM, and other distributions remain unverified.</p>
+<p>The 0.2.0 tar.gz was installed, tested manually, and removed. The manual test covered launching from the application menu, the Overview, Apps, and Processes views, search, sorting, End Process, minimizing and restoring the window, and closing it. Installing the RPM through DNF remains untested. GPU sensor accuracy, extended sessions, KDE Plasma, X11, ARM, and other distributions remain unverified.</p>
 </details>
 </div>
 </section>

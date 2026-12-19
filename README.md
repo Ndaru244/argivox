@@ -10,10 +10,10 @@ Choose one installation method. If you installed the tar.gz version, remove it b
 
 ### Fedora 45 RPM
 
-[Download the RPM](https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0-1.fc45.x86_64.rpm) and run this command as an administrator from the download folder. DNF installs the required dependencies.
+[Download the RPM](https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0-1.fc45.x86_64.rpm) and run this command as an administrator from the download folder. DNF installs the required dependencies.
 
 ```sh
-dnf install ./argivox-0.1.0-1.fc45.x86_64.rpm
+dnf install ./argivox-0.2.0-1.fc45.x86_64.rpm
 ```
 
 Open Argivox from the application menu or run `argivox`. To uninstall, run `dnf remove argivox` as an administrator.
@@ -21,10 +21,10 @@ Open Argivox from the application menu or run `argivox`. To uninstall, run `dnf 
 <details>
 <summary>Verify the RPM signature and checksum (optional)</summary>
 
-If the system requires signature checks for local packages, complete these steps before installation. Save the [SHA-256 checksum](https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0-1.fc45.x86_64.rpm.sha256) and [public key](https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-public.asc) in the same folder as the RPM.
+If the system requires signature checks for local packages, complete these steps before installation. Save the [SHA-256 checksum](https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0-1.fc45.x86_64.rpm.sha256) and [public key](https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-public.asc) in the same folder as the RPM.
 
 ```sh
-sha256sum -c argivox-0.1.0-1.fc45.x86_64.rpm.sha256 &&
+sha256sum -c argivox-0.2.0-1.fc45.x86_64.rpm.sha256 &&
 gpg --show-keys --fingerprint argivox-public.asc
 ```
 
@@ -36,7 +36,7 @@ Run the following commands as an administrator. Importing the key adds it to the
 
 ```sh
 rpmkeys --import argivox-public.asc &&
-rpmkeys --checksig --verbose argivox-0.1.0-1.fc45.x86_64.rpm
+rpmkeys --checksig --verbose argivox-0.2.0-1.fc45.x86_64.rpm
 ```
 
 Check that the signature and digests are valid before running the installation command above.
@@ -45,14 +45,14 @@ Check that the signature and digests are valid before running the installation c
 
 ### Manual installation without root access
 
-The 0.1.0 archive contains a dynamically linked x86_64 binary. It requires GTK 4.12 or later and compatible system libraries. The installer runs under your account without root access.
+The 0.2.0 archive contains a dynamically linked x86_64 binary. It requires GTK 4.12 or later and compatible system libraries. The installer runs under your account without root access.
 
 Download the .tar.gz archive and its .sha256 file from [GitHub Releases](https://github.com/Ndaru244/argivox/releases). Save both in the same directory and run the following commands there.
 
 ```sh
-sha256sum -c argivox-0.1.0.tar.gz.sha256 &&
-tar -xzf argivox-0.1.0.tar.gz &&
-cd argivox-0.1.0 &&
+sha256sum -c argivox-0.2.0.tar.gz.sha256 &&
+tar -xzf argivox-0.2.0.tar.gz &&
+cd argivox-0.2.0 &&
 ./install.sh
 ```
 
@@ -64,13 +64,11 @@ Run `./install.sh uninstall` from the extracted folder for the installed version
 
 ### Test coverage
 
-The RPM was installed and removed in an isolated root using a copy of the Fedora RPM database with scripts and triggers disabled. Installation through DNF and launching from the desktop menu remain untested.
-
-The tar.gz smoke test covered installation, rejection of a duplicate install, a 12-second run of the installed binary, and removal.
+The 0.2.0 tar.gz was installed, tested manually, and removed. The manual test covered launching from the application menu, the Overview, Apps, and Processes views, search, sorting, End Process, minimizing and restoring the window, and closing it. Installing the RPM through DNF remains untested.
 
 | Component | Test environment |
 | --- | --- |
-| OS and kernel | Fedora Workstation 45 x86_64, Linux 7.3.8-300.fc45.x86_64 |
+| OS and kernel | Fedora Workstation 45 x86_64, Linux 7.3.9-300.fc45.x86_64 |
 | Desktop | GNOME 51.2 on Wayland |
 | Runtime | GTK 4.24.2, glibc 2.44 |
 | CPU and memory | AMD Ryzen 7 7445HS, 16 GiB RAM |
