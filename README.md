@@ -73,7 +73,7 @@ The tar.gz smoke test covered installation, rejection of a duplicate install, a 
 | OS and kernel | Fedora Workstation 45 x86_64, Linux 7.3.8-300.fc45.x86_64 |
 | Desktop | GNOME 51.2 on Wayland |
 | Runtime | GTK 4.24.2, glibc 2.44 |
-| CPU and memory | AMD Ryzen 7 7445HS, 14.87 GiB RAM |
+| CPU and memory | AMD Ryzen 7 7445HS, 16 GiB RAM |
 | GPUs | AMD Radeon 740M and NVIDIA GeForce RTX 3050 Laptop |
 
 GPU sensor accuracy, extended sessions, KDE Plasma, X11, ARM, and other distributions remain unverified.
@@ -86,6 +86,8 @@ GPU sensor accuracy, extended sessions, KDE Plasma, X11, ARM, and other distribu
 - **Hardware** — CPU, memory, GPU, disk, network, and battery data, where available.
 - **Compact Mode** — A smaller window with horizontal and vertical layouts.
 - **Settings** — Theme, display density, graph range, and refresh intervals of 1, 2, or 5 seconds.
+
+Limits: process action is End Process (SIGTERM) on own processes only. No per-process network, disk I/O, or GPU data. CPU temperature: k10temp, coretemp, zenpower only.
 
 ## Contributing
 
@@ -112,6 +114,8 @@ cargo test --locked --all-targets
 For a code change, push a branch to your fork and open a pull request. Describe the change, how you tested it, and any checks you skipped. Include a screenshot for visible UI changes.
 
 For a bug report, include steps to reproduce it, expected and actual behavior, distribution, CPU architecture, desktop environment, display server, and GTK version. Remove personal details from logs. [Open an issue](https://github.com/Ndaru244/argivox/issues).
+
+For a compatibility report on other systems or hardware, run Argivox, check each view, and open an issue with: distribution and release, kernel, CPU architecture, desktop environment, display server, GTK version, CPU and GPU model, results, and untested items. Remove personal details.
 
 ### Prepare a release
 

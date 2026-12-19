@@ -3,12 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Argivox · Linux System Monitor for Fedora</title>
-<meta name="description" content="Argivox is a GTK4 system monitor and task manager for Linux. View CPU, memory, GPU, disk, network, and battery usage. Tested on Fedora 45 x86_64.">
+<meta name="description" content="Argivox is a GTK4 system monitor for Linux. Shows CPU, memory, GPU, disk, network, and battery data. Tested only on Fedora 45 x86_64.">
 <link rel="canonical" href="https://ndaru244.github.io/argivox/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Argivox">
 <meta property="og:title" content="Argivox · Linux System Monitor for Fedora">
-<meta property="og:description" content="Argivox is a GTK4 system monitor and task manager for Linux. View CPU, memory, GPU, disk, network, and battery usage. Tested on Fedora 45 x86_64.">
+<meta property="og:description" content="Argivox is a GTK4 system monitor for Linux. Shows CPU, memory, GPU, disk, network, and battery data. Tested only on Fedora 45 x86_64.">
 <meta property="og:url" content="https://ndaru244.github.io/argivox/">
 <meta property="og:image" content="https://ndaru244.github.io/argivox/overview.png">
 <meta property="og:image:width" content="960">
@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Argivox Overview with hardware graphs and apps ranked by CPU usage">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Argivox · Linux System Monitor for Fedora">
-<meta name="twitter:description" content="Argivox is a GTK4 system monitor and task manager for Linux. View CPU, memory, GPU, disk, network, and battery usage. Tested on Fedora 45 x86_64.">
+<meta name="twitter:description" content="Argivox is a GTK4 system monitor for Linux. Shows CPU, memory, GPU, disk, network, and battery data. Tested only on Fedora 45 x86_64.">
 <meta name="twitter:image" content="https://ndaru244.github.io/argivox/overview.png">
 <meta name="twitter:image:alt" content="Argivox Overview with hardware graphs and apps ranked by CPU usage">
 <script type="application/ld+json">
@@ -24,11 +24,11 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Argivox",
-  "description": "Argivox is a GTK4 system monitor and task manager for Linux. View CPU, memory, GPU, disk, network, and battery usage. Tested on Fedora 45 x86_64.",
+  "description": "Argivox is a GTK4 system monitor for Linux. Shows CPU, memory, GPU, disk, network, and battery data. Tested only on Fedora 45 x86_64.",
   "url": "https://ndaru244.github.io/argivox/",
   "image": "https://ndaru244.github.io/argivox/overview.png",
   "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "Linux",
+  "operatingSystem": "Fedora 45 x86_64",
   "softwareVersion": "0.1.0",
   "license": "https://github.com/Ndaru244/argivox/blob/HEAD/LICENSE",
   "offers": {
@@ -240,6 +240,7 @@ cd argivox-0.1.0 &amp;&amp;
 <div><strong>Hardware</strong><p>CPU, memory, GPU, disk, network, and battery data, where available.</p></div>
 <div><strong>Compact Mode</strong><p>A smaller window with horizontal and vertical layouts.</p></div>
 <div><strong>Settings</strong><p>Theme, display density, graph range, and refresh intervals of 1, 2, or 5 seconds.</p></div>
+<div><strong>Limits</strong><p>Process action: End Process (SIGTERM) on own processes only. No per-process network, disk I/O, or GPU data. CPU temperature: k10temp, coretemp, zenpower only.</p></div>
 </div>
 </section>
 <section id="contribute">
@@ -258,6 +259,7 @@ cargo run --locked</code></pre>
 cargo test --locked --all-targets</code></pre>
 <p>For a code change, push a branch to your fork and open a pull request. Describe the change, how you tested it, and any checks you skipped. Include a screenshot for visible UI changes.</p>
 <p>For a bug report, include steps to reproduce it, expected and actual behavior, distribution, CPU architecture, desktop environment, display server, and GTK version. Remove personal details from logs. <a href="https://github.com/Ndaru244/argivox/issues">Open an issue</a>.</p>
+<p>For a compatibility report on other systems or hardware, run Argivox, check each view, and open an issue with: distribution and release, kernel, CPU architecture, desktop environment, display server, GTK version, CPU and GPU model, results, and untested items. Remove personal details.</p>
 </div>
 </section>
 </main>
