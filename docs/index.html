@@ -48,7 +48,10 @@
     "https://ndaru244.github.io/argivox/screenshots/gpu.webp",
     "https://ndaru244.github.io/argivox/screenshots/disk.webp",
     "https://ndaru244.github.io/argivox/screenshots/network.webp",
-    "https://ndaru244.github.io/argivox/screenshots/battery.webp"
+    "https://ndaru244.github.io/argivox/screenshots/battery.webp",
+    "https://ndaru244.github.io/argivox/screenshots/settings.webp",
+    "https://ndaru244.github.io/argivox/screenshots/compact-horizontal.webp",
+    "https://ndaru244.github.io/argivox/screenshots/compact-vertical.webp"
   ],
   "license": "https://github.com/Ndaru244/argivox/blob/HEAD/LICENSE",
   "offers": {
@@ -159,6 +162,7 @@ figcaption { margin-top: 12px; font-size: .88rem }
 .grid p { margin-top: 4px }
 .grid h3, h3.sub { margin: 0; font-size: 1.05rem }
 .shots figure { margin-bottom: 14px }
+.wide { grid-column: 1 / -1 }
 .shots figure img { box-shadow: none }
 h3.sub { margin: 40px 0 16px; color: var(--accent); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase }
 h3.sub:first-child { margin-top: 0 }
@@ -274,11 +278,12 @@ cd argivox-0.1.0 &amp;&amp;
 <div><figure><a href="screenshots/network.webp"><img src="screenshots/network.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Network page"></a></figure><h3>Network</h3><p>Link state, download and upload rate, and totals per Wi-Fi and Ethernet interface.</p></div>
 <div><figure><a href="screenshots/battery.webp"><img src="screenshots/battery.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Battery page"></a></figure><h3>Battery</h3><p>Charge, health, power, and charge cycles, where available.</p></div>
 </div>
-<h3 class="sub">More</h3>
-<div class="grid">
-<div><h3>Compact Mode</h3><p>A smaller window with horizontal and vertical layouts.</p></div>
-<div><h3>Settings</h3><p>Theme, display density, graph range, and refresh intervals of 1, 2, or 5 seconds.</p></div>
-<div><h3>Limits</h3><p>Process action: End Process (SIGTERM) on own processes only. No per-process network, disk I/O, or GPU data. CPU temperature: k10temp, coretemp, zenpower only.</p></div>
+<h3 class="sub">Compact Mode and Settings</h3>
+<div class="grid shots">
+<div class="wide"><figure><a href="screenshots/compact-horizontal.webp"><img src="screenshots/compact-horizontal.webp" width="1318" height="155" loading="lazy" decoding="async" alt="Argivox compact mode, horizontal layout"></a></figure><h3>Compact Mode, horizontal</h3><p>A small window that shows all cards in one row.</p></div>
+<div><figure><a href="screenshots/compact-vertical.webp"><img src="screenshots/compact-vertical.webp" width="423" height="475" loading="lazy" decoding="async" alt="Argivox compact mode, vertical layout"></a></figure><h3>Compact Mode, vertical</h3><p>The same cards stacked in a narrow window.</p></div>
+<div><figure><a href="screenshots/settings.webp"><img src="screenshots/settings.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox settings panel"></a></figure><h3>Settings</h3><p>Theme, display density, refresh interval of 1, 2, or 5 seconds, graph range, compact layout, and visible overview cards.</p></div>
+<div class="wide"><h3>Limits</h3><p>Process action: End Process (SIGTERM) on own processes only. No per-process network, disk I/O, or GPU data. CPU temperature: k10temp, coretemp, zenpower only.</p></div>
 </div>
 </div>
 </section>
@@ -316,8 +321,6 @@ if ("ResizeObserver" in window) {
 const preview = document.querySelector("dialog")
 if (preview.showModal) {
   const full = document.createElement("img")
-  full.width = 988
-  full.height = 689
   preview.append(full)
   for (const link of document.querySelectorAll("figure a")) {
     link.setAttribute("aria-haspopup", "dialog")
