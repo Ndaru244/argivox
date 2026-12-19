@@ -300,6 +300,23 @@ impl ProcessPage {
             let trigger = gtk::KeyvalTrigger::new(key, gdk::ModifierType::CONTROL_MASK);
             sort_keys.add_shortcut(gtk::Shortcut::new(Some(trigger), Some(action)));
         }
+        let focus_search = gtk::CallbackAction::new({
+            let search = search.downgrade();
+            move |_, _| {
+                let Some(search) = search.upgrade().filter(gtk::SearchEntry::is_mapped) else {
+                    return glib::Propagation::Proceed;
+                };
+                search.grab_focus();
+                glib::Propagation::Stop
+            }
+        });
+        sort_keys.add_shortcut(gtk::Shortcut::new(
+            Some(gtk::KeyvalTrigger::new(
+                gdk::Key::f,
+                gdk::ModifierType::CONTROL_MASK,
+            )),
+            Some(focus_search),
+        ));
         page.add_controller(sort_keys);
         let scroll = gtk::ScrolledWindow::builder()
             .child(&view)
