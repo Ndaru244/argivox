@@ -58,11 +58,33 @@ pub fn connect_metrics(
     let (commands, receiver) = mpsc::channel();
     let latest = Arc::new(Mutex::new(None));
     let revision = Arc::new(AtomicU64::new(0));
+    let summary_ref = glib::SendWeakRef::from(summary.downgrade());
+    let apps_ref = glib::SendWeakRef::from(apps.downgrade());
+    let processes_ref = glib::SendWeakRef::from(processes.downgrade());
+    let performance_ref = glib::SendWeakRef::from(performance.downgrade());
+    let failed = {
+        let (summary, apps) = (summary_ref.clone(), apps_ref.clone());
+        let (processes, performance) = (processes_ref.clone(), performance_ref.clone());
+        move || {
+            if let (Some(summary), Some(processes), Some(apps), Some(performance)) = (
+                summary.upgrade(),
+                processes.upgrade(),
+                apps.upgrade(),
+                performance.upgrade(),
+            ) {
+                show_unavailable(
+                    &summary,
+                    &processes,
+                    &apps,
+                    &performance,
+                    tr("Could not read system information"),
+                );
+            }
+        }
+    };
     let display = {
-        let summary = glib::SendWeakRef::from(summary.downgrade());
-        let apps = glib::SendWeakRef::from(apps.downgrade());
-        let processes = glib::SendWeakRef::from(processes.downgrade());
-        let performance = glib::SendWeakRef::from(performance.downgrade());
+        let (summary, apps) = (summary_ref, apps_ref);
+        let (processes, performance) = (processes_ref, performance_ref);
         let revision = revision.clone();
         move |sample_revision, snapshot| {
             if revision.load(Ordering::Relaxed) == sample_revision
@@ -80,39 +102,40 @@ pub fn connect_metrics(
     let worker = thread::Builder::new()
         .name("argivox-metrics".into())
         .spawn(move || {
-            sampler::run(receiver, |revision, snapshot| {
-                if latest
-                    .lock()
-                    .unwrap()
-                    .replace((revision, snapshot))
-                    .is_none()
-                {
-                    let latest = latest.clone();
-                    let display = display.clone();
-                    glib::idle_add_once(move || {
-                        let prepared = latest.lock().unwrap().take();
-                        if let Some((revision, snapshot)) = prepared {
-                            display(revision, snapshot);
-                        }
-                    });
-                }
-            });
+            let stopped = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                sampler::run(receiver, |revision, snapshot| {
+                    if latest
+                        .lock()
+                        .unwrap()
+                        .replace((revision, snapshot))
+                        .is_none()
+                    {
+                        let latest = latest.clone();
+                        let display = display.clone();
+                        glib::idle_add_once(move || {
+                            let prepared = latest.lock().unwrap().take();
+                            if let Some((revision, snapshot)) = prepared {
+                                display(revision, snapshot);
+                            }
+                        });
+                    }
+                });
+            }));
+            if stopped.is_err() {
+                glib::idle_add_once(failed);
+            }
         });
-    let worker = match worker {
-        Ok(worker) => Cell::new(Some(worker)),
-        Err(error) => {
-            eprintln!("Could not start metrics worker: {error}");
-            summary.set_text(tr("Could not start system monitoring"));
-            apps.dashboard()
-                .status
-                .set_text(tr("Monitoring unavailable"));
-            apps.dashboard().status.set_visible(true);
-            processes.unavailable();
-            apps.unavailable();
-            performance.unavailable();
-            return;
-        }
-    };
+    if let Err(error) = worker {
+        eprintln!("Could not start metrics worker: {error}");
+        show_unavailable(
+            summary,
+            processes,
+            apps,
+            performance,
+            tr("Could not start system monitoring"),
+        );
+        return;
+    }
 
     let update_view = Rc::new({
         let window = window.downgrade();
@@ -219,10 +242,24 @@ pub fn connect_metrics(
     });
     window.connect_destroy(move |_| {
         let _ = commands.send(Command::Stop);
-        if let Some(worker) = worker.take() {
-            let _ = worker.join();
-        }
     });
+}
+
+fn show_unavailable(
+    summary: &Label,
+    processes: &ProcessPage,
+    apps: &AppsPage,
+    performance: &PerformancePage,
+    message: &str,
+) {
+    summary.set_text(message);
+    apps.dashboard()
+        .status
+        .set_text(tr("Monitoring unavailable"));
+    apps.dashboard().status.set_visible(true);
+    processes.unavailable();
+    apps.unavailable();
+    performance.unavailable();
 }
 
 fn display_metrics(
@@ -235,14 +272,13 @@ fn display_metrics(
     let snapshot = match snapshot {
         Ok(snapshot) => snapshot,
         Err(error) => {
-            summary.set_text(tr("Could not read system information"));
-            apps.dashboard()
-                .status
-                .set_text(tr("Monitoring unavailable"));
-            apps.dashboard().status.set_visible(true);
-            processes.unavailable();
-            apps.unavailable();
-            performance.unavailable();
+            show_unavailable(
+                summary,
+                processes,
+                apps,
+                performance,
+                tr("Could not read system information"),
+            );
             eprintln!("Could not initialize system monitoring: {error:?}");
             return;
         }

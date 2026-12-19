@@ -31,5 +31,8 @@ install -Dm644 %{app_id}.png %{buildroot}%{_datadir}/icons/hicolor/512x512/apps/
 %{_datadir}/icons/hicolor/512x512/apps/%{app_id}.png
 
 %changelog
+* Sat Dec 19 2026 Ndaru244 - 0.2.0-1
+- Add Ctrl+F search and Delete to end a process, show pinned processes with a separate icon, report a stopped monitoring worker, and close without waiting for the worker.
+
 * Thu Dec 17 2026 Ndaru244 - 0.1.0-1
 - Initial Fedora 45 package.

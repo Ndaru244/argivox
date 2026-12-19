@@ -22,10 +22,11 @@ mod imp {
         pub(super) start_ticks: Cell<u64>,
         pub(super) raw_name: RefCell<String>,
         pub(super) path: RefCell<Vec<u32>>,
-        pub(super) pinned: Cell<bool>,
         pub(super) parent: Cell<Option<u32>>,
         pub(super) executable: RefCell<Option<String>>,
         pub(super) owned: Cell<bool>,
+        #[property(get, set)]
+        pinned: Cell<bool>,
         #[property(get, set)]
         pid: Cell<u32>,
         #[property(get, set, nullable)]
@@ -98,13 +99,8 @@ impl ProcessRow {
         } else {
             0
         };
-        let prefix = if imp.pinned.get() { "★  " } else { "" };
         let branch = if depth > 0 { "↳ " } else { "" };
-        let label = format!(
-            "{prefix}{}{branch}{}",
-            "    ".repeat(depth),
-            imp.raw_name.borrow()
-        );
+        let label = format!("{}{branch}{}", "    ".repeat(depth), imp.raw_name.borrow());
         if self.name() != label {
             self.set_name(label);
         }
@@ -254,11 +250,11 @@ impl ProcessPage {
         let sorter = gtk::MultiSorter::new();
         let mode = tree.downgrade();
         sorter.append(gtk::CustomSorter::new(move |a, b| {
-            let a = a.downcast_ref::<ProcessRow>().unwrap().imp();
-            let b = b.downcast_ref::<ProcessRow>().unwrap().imp();
-            let order = b.pinned.get().cmp(&a.pinned.get()).then_with(|| {
+            let a = a.downcast_ref::<ProcessRow>().unwrap();
+            let b = b.downcast_ref::<ProcessRow>().unwrap();
+            let order = b.pinned().cmp(&a.pinned()).then_with(|| {
                 if mode.upgrade().is_some_and(|t| t.is_active()) {
-                    a.path.borrow().cmp(&b.path.borrow())
+                    a.imp().path.borrow().cmp(&b.imp().path.borrow())
                 } else {
                     std::cmp::Ordering::Equal
                 }
@@ -300,7 +296,24 @@ impl ProcessPage {
             let trigger = gtk::KeyvalTrigger::new(key, gdk::ModifierType::CONTROL_MASK);
             sort_keys.add_shortcut(gtk::Shortcut::new(Some(trigger), Some(action)));
         }
-        page.add_controller(sort_keys);
+        let focus_search = gtk::CallbackAction::new({
+            let search = search.downgrade();
+            move |_, _| {
+                let Some(search) = search.upgrade().filter(gtk::SearchEntry::is_mapped) else {
+                    return glib::Propagation::Proceed;
+                };
+                search.grab_focus();
+                glib::Propagation::Stop
+            }
+        });
+        sort_keys.add_shortcut(gtk::Shortcut::new(
+            Some(gtk::KeyvalTrigger::new(
+                gdk::Key::f,
+                gdk::ModifierType::CONTROL_MASK,
+            )),
+            Some(focus_search),
+        ));
+        page.add_controller(sort_keys.clone());
         let scroll = gtk::ScrolledWindow::builder()
             .child(&view)
             .vexpand(true)
@@ -319,6 +332,26 @@ impl ProcessPage {
         let end = gtk::Button::with_label(tr("End Process"));
         end.add_css_class("destructive-action");
         end.set_sensitive(false);
+        let end_key = gtk::CallbackAction::new({
+            let end = end.downgrade();
+            move |_, _| {
+                let Some(end) = end
+                    .upgrade()
+                    .filter(|end| end.is_mapped() && end.is_sensitive())
+                else {
+                    return glib::Propagation::Proceed;
+                };
+                end.emit_clicked();
+                glib::Propagation::Stop
+            }
+        });
+        sort_keys.add_shortcut(gtk::Shortcut::new(
+            Some(gtk::KeyvalTrigger::new(
+                gdk::Key::Delete,
+                gdk::ModifierType::empty(),
+            )),
+            Some(end_key),
+        ));
         let footer = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         footer.append(&status);
         footer.append(&end);
@@ -408,9 +441,8 @@ impl ProcessPage {
             if let Some(page) = weak.upgrade() {
                 let state = page.state();
                 if let Some(row) = state.selection.selected_item().and_downcast::<ProcessRow>() {
-                    let pinned = &row.imp().pinned;
-                    pinned.set(!pinned.get());
-                    button.set_label(if pinned.get() { tr("Unpin") } else { tr("Pin") });
+                    row.set_pinned(!row.pinned());
+                    button.set_label(if row.pinned() { tr("Unpin") } else { tr("Pin") });
                     row.update_name(state.tree.is_active());
                     state.sorter.changed(gtk::SorterChange::Different);
                 }
@@ -428,7 +460,7 @@ impl ProcessPage {
             let row = selection.selected_item().and_downcast::<ProcessRow>();
             pin.set_sensitive(row.is_some());
             details.set_sensitive(row.is_some());
-            pin.set_label(if row.is_some_and(|r| r.imp().pinned.get()) {
+            pin.set_label(if row.is_some_and(|r| r.pinned()) {
                 tr("Unpin")
             } else {
                 tr("Pin")
@@ -635,6 +667,11 @@ fn column(
             let image = gtk::Image::builder().pixel_size(22).build();
             gtk::PropertyExpression::new(ProcessRow::static_type(), Some(row.clone()), "icon")
                 .bind(&image, "gicon", Some(item));
+            let star = gtk::Label::new(Some("★"));
+            star.update_property(&[gtk::accessible::Property::Label(tr("Pinned"))]);
+            gtk::PropertyExpression::new(ProcessRow::static_type(), Some(row.clone()), "pinned")
+                .bind(&star, "visible", Some(item));
+            cell.append(&star);
             cell.append(&image);
             cell.append(&label);
             item.set_child(Some(&cell));

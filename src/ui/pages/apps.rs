@@ -178,8 +178,6 @@ impl AppWidget {
                 row.append(&name);
                 row.append(&id);
                 let usage = AppReading::append_to(&row);
-                usage.cpu.set_selectable(true);
-                usage.memory.set_selectable(true);
                 self.children.append(&row);
                 self.rows.push((name, id, usage));
             }
@@ -260,6 +258,25 @@ impl AppsPage {
             .placeholder_text(tr("Search apps by name or PID"))
             .build();
         page.append(&app_search);
+        let search_keys = gtk::ShortcutController::new();
+        search_keys.set_scope(gtk::ShortcutScope::Managed);
+        search_keys.add_shortcut(gtk::Shortcut::new(
+            Some(gtk::KeyvalTrigger::new(
+                gtk::gdk::Key::f,
+                gtk::gdk::ModifierType::CONTROL_MASK,
+            )),
+            Some(gtk::CallbackAction::new({
+                let search = app_search.downgrade();
+                move |_, _| {
+                    let Some(search) = search.upgrade().filter(gtk::SearchEntry::is_mapped) else {
+                        return glib::Propagation::Proceed;
+                    };
+                    search.grab_focus();
+                    glib::Propagation::Stop
+                }
+            })),
+        ));
+        page.add_controller(search_keys);
         let note = gtk::Label::builder()
             .label(tr("App totals include all matched processes. Shared memory may be counted more than once."))
             .wrap(true)
