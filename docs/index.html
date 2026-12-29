@@ -103,22 +103,30 @@ figure > a { display: block; cursor: zoom-in }
 header figure { margin-top: 40px }
 figcaption { margin-top: 8px; font-size: .9rem }
 section { padding: clamp(40px, 6vw, 72px) 0; border-top: 1px solid var(--line) }
-.view { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 40px; align-items: center; margin-top: 40px }
-.view p { margin-top: 8px }
-.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 56px; align-items: start }
-dl { margin-top: 16px }
-dl > div { display: grid; grid-template-columns: 7rem 1fr; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line) }
-dt { font-weight: 700 }
-.compact { display: grid; gap: 24px; align-content: start }
+h2 + * { margin-top: 28px }
+.viewer { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 32px; align-items: start }
+.tabs { display: grid; gap: 2px }
+.tabs a { padding: 10px 14px; border-radius: 6px; color: var(--text); text-decoration: none }
+.tabs a:hover { background: var(--surface) }
+.tabs a[aria-selected="true"] { background: var(--surface); font-weight: 700 }
+.tabs #tab-cpu { margin-top: 17px; position: relative }
+.tabs #tab-cpu::before { content: ""; position: absolute; inset: -10px 0 auto; border-top: 1px solid var(--line) }
+.panel + .panel { margin-top: 40px }
+.panel[role="tabpanel"] { margin-top: 0 }
+.panel p { margin: 4px 0 16px; min-height: 3.2em }
+.compact { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px 32px; margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); align-items: start }
+.compact > div:last-child:not(:first-child) { display: grid; gap: 16px }
 .compact .narrow { width: min(100%, 320px) }
-.limits { margin-top: 40px; max-width: 72ch }
-.steps { max-width: 72ch }
-.steps p, .steps pre { margin-top: 12px }
-.steps h3 { margin-top: 40px }
-.split { display: grid; grid-template-columns: 1fr 2.4fr; gap: 24px 40px }
+.compact > p { max-width: 68ch }
+.intro { max-width: 72ch }
+.intro p + p { margin-top: 8px }
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 48px; margin-top: 32px; align-items: start }
+.duo p, .duo pre { margin-top: 12px }
+.duo h3 ~ h3 { margin-top: 32px }
+details { margin-top: 20px }
+details p { margin-top: 12px; max-width: 72ch }
 pre { overflow: auto; background: var(--surface); border-radius: 6px; padding: 14px 16px; font: .9rem/1.7 "Adwaita Mono", ui-monospace, monospace }
 p code { color: var(--text); overflow-wrap: anywhere }
-details { margin-top: 20px }
 summary { cursor: pointer; padding: 10px 0; color: var(--accent); font-weight: 700 }
 dialog { padding: 0; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; max-width: 95vw; max-height: 95dvh }
 dialog::backdrop { background: #000c }
@@ -127,11 +135,15 @@ dialog form { display: flex; align-items: center; justify-content: space-between
 dialog button { font: inherit; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent); cursor: pointer }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 28px 0; border-top: 1px solid var(--line); font-size: .9rem }
 @media (max-width: 780px) {
-  .view, .cols, .split { grid-template-columns: 1fr }
+  .viewer, .compact, .duo { grid-template-columns: minmax(0, 1fr) }
+  .viewer { gap: 16px }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px }
+  .tabs a { border: 1px solid var(--line) }
+  .tabs #tab-cpu { margin-top: 0 }
+  .tabs #tab-cpu::before { content: none }
   pre { white-space: pre-wrap; overflow-wrap: anywhere }
 }
 @media (max-width: 420px) {
-  dl > div { grid-template-columns: 1fr; gap: 2px }
   .button { width: 100%; text-align: center }
 }
 </style>
@@ -157,40 +169,83 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
 </header>
 <section id="features">
 <h2>What you can check</h2>
-<div class="view">
-<div><h3>Apps</h3><p>Resource usage grouped by application, with search by name or PID.</p></div>
+<div class="viewer">
+<div class="tabs">
+<a id="tab-apps" href="#view-apps">Apps</a>
+<a id="tab-processes" href="#view-processes">Processes</a>
+<a id="tab-cpu" href="#view-cpu">CPU</a>
+<a id="tab-memory" href="#view-memory">Memory</a>
+<a id="tab-gpu" href="#view-gpu">GPU</a>
+<a id="tab-disk" href="#view-disk">Disk</a>
+<a id="tab-network" href="#view-network">Network</a>
+<a id="tab-battery" href="#view-battery">Battery</a>
+<a id="tab-settings" href="#view-settings">Settings</a>
+</div>
+<div>
+<div class="panel" id="view-apps">
+<h3>Apps</h3>
+<p>Resource usage grouped by application, with search by name or PID.</p>
 <figure><a href="screenshots/apps.webp"><img src="screenshots/apps.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Apps page"></a></figure>
 </div>
-<div class="view">
-<div><h3>Processes</h3><p>A sortable process list with search, tree view, pinned processes, and process details.</p></div>
+<div class="panel" id="view-processes">
+<h3>Processes</h3>
+<p>A sortable process list with search, tree view, pinned processes, and process details.</p>
 <figure><a href="screenshots/processes.webp"><img src="screenshots/processes.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Processes page"></a></figure>
 </div>
-<div class="cols">
-<div>
-<h3>Hardware and settings</h3>
-<dl>
-<div><dt><a class="shot" href="screenshots/cpu.webp" data-alt="Argivox CPU page">CPU</a></dt><dd>Total utilization, per-core load, frequency, and temperature.</dd></div>
-<div><dt><a class="shot" href="screenshots/memory.webp" data-alt="Argivox Memory page">Memory</a></dt><dd>Used, available, and free memory, swap, and zRAM.</dd></div>
-<div><dt><a class="shot" href="screenshots/gpu.webp" data-alt="Argivox GPU page">GPU</a></dt><dd>Utilization, temperature, power, and dedicated memory, where available.</dd></div>
-<div><dt><a class="shot" href="screenshots/disk.webp" data-alt="Argivox Disk page">Disk</a></dt><dd>Space used and available per mounted storage device.</dd></div>
-<div><dt><a class="shot" href="screenshots/network.webp" data-alt="Argivox Network page">Network</a></dt><dd>Link state, download and upload rate, and totals per Wi-Fi and Ethernet interface.</dd></div>
-<div><dt><a class="shot" href="screenshots/battery.webp" data-alt="Argivox Battery page">Battery</a></dt><dd>Charge, health, power, and charge cycles, where available.</dd></div>
-<div><dt><a class="shot" href="screenshots/settings.webp" data-alt="Argivox Settings page">Settings</a></dt><dd>Theme, display density, refresh interval of 1, 2, or 5 seconds, graph range, compact layout, and visible overview cards.</dd></div>
-</dl>
+<div class="panel" id="view-cpu">
+<h3>CPU</h3>
+<p>Total utilization, per-core load, frequency, and temperature.</p>
+<figure><a href="screenshots/cpu.webp"><img src="screenshots/cpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox CPU page"></a></figure>
+</div>
+<div class="panel" id="view-memory">
+<h3>Memory</h3>
+<p>Used, available, and free memory, swap, and zRAM.</p>
+<figure><a href="screenshots/memory.webp"><img src="screenshots/memory.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Memory page"></a></figure>
+</div>
+<div class="panel" id="view-gpu">
+<h3>GPU</h3>
+<p>Utilization, temperature, power, and dedicated memory, where available.</p>
+<figure><a href="screenshots/gpu.webp"><img src="screenshots/gpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox GPU page"></a></figure>
+</div>
+<div class="panel" id="view-disk">
+<h3>Disk</h3>
+<p>Space used and available per mounted storage device.</p>
+<figure><a href="screenshots/disk.webp"><img src="screenshots/disk.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Disk page"></a></figure>
+</div>
+<div class="panel" id="view-network">
+<h3>Network</h3>
+<p>Link state, download and upload rate, and totals per Wi-Fi and Ethernet interface.</p>
+<figure><a href="screenshots/network.webp"><img src="screenshots/network.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Network page"></a></figure>
+</div>
+<div class="panel" id="view-battery">
+<h3>Battery</h3>
+<p>Charge, health, power, and charge cycles, where available.</p>
+<figure><a href="screenshots/battery.webp"><img src="screenshots/battery.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Battery page"></a></figure>
+</div>
+<div class="panel" id="view-settings">
+<h3>Settings</h3>
+<p>Theme, display density, refresh interval of 1, 2, or 5 seconds, graph range, compact layout, and visible overview cards.</p>
+<figure><a href="screenshots/settings.webp"><img src="screenshots/settings.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Settings page"></a></figure>
+</div>
+</div>
 </div>
 <div class="compact">
 <div><h3>Compact Mode</h3><p>A small window with the overview cards, in one row or stacked.</p></div>
+<div>
 <figure><a href="screenshots/compact-horizontal.webp"><img src="screenshots/compact-horizontal.webp" width="1318" height="155" loading="lazy" decoding="async" alt="Argivox compact mode, horizontal layout"></a></figure>
 <figure class="narrow"><a href="screenshots/compact-vertical.webp"><img src="screenshots/compact-vertical.webp" width="423" height="475" loading="lazy" decoding="async" alt="Argivox compact mode, vertical layout"></a></figure>
 </div>
 </div>
-<div class="limits"><h3>Limits</h3><p>Process action: End Process (SIGTERM) on own processes only. No per-process network, disk I/O, or GPU data. CPU temperature: k10temp, coretemp, zenpower only.</p></div>
+<div class="compact"><h3>Limits</h3><p>Process action: End Process (SIGTERM) on own processes only. No per-process network, disk I/O, or GPU data. CPU temperature: k10temp, coretemp, zenpower only.</p></div>
 </section>
-<section id="install" class="split">
+<section id="install">
 <h2>Installation</h2>
-<div class="steps">
+<div class="intro">
 <p>Tested on a single Fedora Workstation 45 x86_64 system with GNOME 51.2 on Wayland. Other environments remain unverified.</p>
 <p>Remove any manual installation before switching to the RPM to avoid duplicate launchers.</p>
+</div>
+<div class="duo">
+<div>
 <h3>Fedora 45 RPM</h3>
 <p><a href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0-1.fc45.x86_64.rpm">Download the RPM</a> and run this command as an administrator from the download folder. DNF installs the required dependencies.</p>
 <pre tabindex="0"><code>dnf install ./argivox-0.2.0-1.fc45.x86_64.rpm</code></pre>
@@ -207,6 +262,8 @@ gpg --show-keys --fingerprint argivox-public.asc</code></pre>
 rpmkeys --checksig --verbose argivox-0.2.0-1.fc45.x86_64.rpm</code></pre>
 <p>Check that the signature and digests are valid before running the installation command above.</p>
 </details>
+</div>
+<div>
 <h3 id="manual">Manual installation without root access</h3>
 <p><a href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0.tar.gz">Download tar.gz</a> · <a href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0.tar.gz.sha256">SHA-256</a></p>
 <p>Use Fedora Workstation 45 on x86_64 with GTK 4.12 or later. Save the archive and checksum in a new, empty folder, then run these commands there.</p>
@@ -216,17 +273,20 @@ cd argivox-0.2.0 &amp;&amp;
 ./install.sh</code></pre>
 <p>Open Argivox from the application menu or run <code>~/.local/bin/argivox</code>. Keep the extracted folder. To uninstall or prepare for an upgrade, run this command from that folder.</p>
 <pre tabindex="0"><code>./install.sh uninstall</code></pre>
+
+</div>
+</div>
 <details>
 <summary>Test environment and results</summary>
 <p>The test system used GTK 4.24.2 and glibc 2.44. Fastfetch reported a Ryzen 7 7445HS, 14.87 GiB of RAM, a Radeon 740M, and a GeForce RTX 3050 Laptop GPU.</p>
 <p>The 0.2.0 tar.gz was installed, tested manually, and removed. The manual test covered launching from the application menu, the Overview, Apps, and Processes views, search, sorting, End Process, minimizing and restoring the window, and closing it. The 0.2.0 RPM was installed through DNF, and its signature, checksum, and installed files were verified. GPU sensor accuracy, extended sessions, KDE Plasma, X11, ARM, and other distributions remain unverified.</p>
 </details>
-</div>
 </section>
-<section id="contribute" class="split">
+<section id="contribute">
 <h2>Contributing</h2>
-<div class="steps">
-<h3 style="margin-top:0">Build requirements</h3>
+<div class="duo">
+<div>
+<h3>Build requirements</h3>
 <p>Linux, Git, stable Rust 1.95 or later with Cargo, a C compiler and linker, pkg-config, and GTK 4.12 or later with development files (gtk4-devel on Fedora). Use rustfmt for formatting checks.</p>
 <h3>Build and run</h3>
 <pre tabindex="0"><code>git clone https://github.com/Ndaru244/argivox.git
@@ -237,9 +297,13 @@ cargo run --locked</code></pre>
 <p>Close the application and run these checks.</p>
 <pre tabindex="0"><code>cargo fmt --check
 cargo test --locked --all-targets</code></pre>
+</div>
+<div>
+<h3>Pull requests and reports</h3>
 <p>For a code change, push a branch to your fork and open a pull request. Describe the change, how you tested it, and any checks you skipped. Include a screenshot for visible UI changes.</p>
 <p>For a bug report, include steps to reproduce it, expected and actual behavior, distribution, CPU architecture, desktop environment, display server, and GTK version. Remove personal details from logs. <a href="https://github.com/Ndaru244/argivox/issues">Open an issue</a>.</p>
 <p>For a compatibility report on other systems or hardware, run Argivox, check each view, and open an issue with: distribution and release, kernel, CPU architecture, desktop environment, display server, GTK version, CPU and GPU model, results, and untested items. Remove personal details.</p>
+</div>
 </div>
 </section>
 </main>
@@ -248,16 +312,56 @@ cargo test --locked --all-targets</code></pre>
 <form method="dialog"><strong></strong><button autofocus>Close</button></form>
 </dialog>
 <script>
+const list = document.querySelector(".tabs")
+const tabs = [...list.children]
+const panels = tabs.map(tab => document.getElementById(tab.hash.slice(1)))
+const vertical = matchMedia("(min-width: 781px)")
+const orient = () => list.setAttribute("aria-orientation", vertical.matches ? "vertical" : "horizontal")
+function select(index) {
+  tabs.forEach((tab, i) => {
+    tab.setAttribute("aria-selected", i === index)
+    tab.tabIndex = i === index ? 0 : -1
+    panels[i].hidden = i !== index
+  })
+}
+list.setAttribute("role", "tablist")
+list.setAttribute("aria-label", "Views")
+orient()
+vertical.addEventListener("change", orient)
+tabs.forEach((tab, i) => {
+  tab.setAttribute("role", "tab")
+  tab.setAttribute("aria-controls", panels[i].id)
+  panels[i].setAttribute("role", "tabpanel")
+  panels[i].setAttribute("aria-labelledby", tab.id)
+  tab.addEventListener("click", event => {
+    event.preventDefault()
+    select(i)
+  })
+})
+list.addEventListener("keydown", event => {
+  const current = tabs.indexOf(event.target)
+  const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key]
+  let next
+  if (step) next = (current + step + tabs.length) % tabs.length
+  else if (event.key === "Home") next = 0
+  else if (event.key === "End") next = tabs.length - 1
+  else if (event.key === " ") next = current
+  else return
+  event.preventDefault()
+  select(next)
+  tabs[next].focus()
+})
+select(0)
 const preview = document.querySelector("dialog")
 if (preview.showModal) {
   const full = document.createElement("img")
   preview.append(full)
-  for (const link of document.querySelectorAll("figure a, a.shot")) {
+  for (const link of document.querySelectorAll("figure a")) {
     link.setAttribute("aria-haspopup", "dialog")
     link.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
       event.preventDefault()
-      const alt = link.dataset.alt || link.querySelector("img").alt
+      const alt = link.querySelector("img").alt
       full.src = link.href
       full.alt = alt
       preview.setAttribute("aria-label", alt)
