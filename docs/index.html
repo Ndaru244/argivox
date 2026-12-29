@@ -103,12 +103,11 @@ nav a:hover { text-decoration: underline }
 .signal svg { position: absolute; left: 0; bottom: 0; width: 200%; height: 100% }
 .signal svg + svg { opacity: .5 }
 .signal path { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke }
-.moving .signal svg { animation: flow 48s linear infinite }
-.moving .signal svg + svg { animation-duration: 80s }
-.paused .signal svg { animation-play-state: paused }
 @keyframes flow { to { transform: translateX(-50%) } }
-.motion-toggle .play, .motion-toggle[data-state="paused"] .pause { display: none }
-.motion-toggle[data-state="paused"] .play { display: block }
+@media (prefers-reduced-motion: no-preference) {
+  .signal svg { animation: flow 48s linear infinite }
+  .signal svg + svg { animation-duration: 80s }
+}
 .brand { margin-right: auto; display: flex; align-items: center; gap: 10px; font-weight: 700 }
 .links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 24px }
 header { padding: clamp(40px, 7vw, 88px) 0 clamp(48px, 7vw, 88px) }
@@ -185,10 +184,6 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
 <a href="#contribute">Contributing</a>
 <a href="https://github.com/Ndaru244/argivox">GitHub</a>
 </div>
-<button class="theme motion-toggle" type="button" hidden>
-<svg class="pause" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg>
-<svg class="play" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5v14l12-7Z"/></svg>
-</button>
 <button class="theme theme-toggle" type="button" hidden>
 <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.600 6.400 19 5"/></svg>
 <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></svg>
@@ -382,28 +377,6 @@ toggle.addEventListener("click", () => {
 systemDark.addEventListener("change", paintToggle)
 paintToggle()
 toggle.hidden = false
-const motionToggle = document.querySelector(".motion-toggle")
-const lessMotion = matchMedia("(prefers-reduced-motion: reduce)")
-function paintMotion() {
-  const paused = root.classList.contains("paused")
-  motionToggle.dataset.state = paused ? "paused" : "moving"
-  motionToggle.title = `${paused ? "Play" : "Pause"} background animation`
-  motionToggle.setAttribute("aria-label", motionToggle.title)
-  motionToggle.hidden = lessMotion.matches
-  root.classList.toggle("moving", !lessMotion.matches)
-}
-motionToggle.addEventListener("click", () => {
-  const paused = root.classList.toggle("paused")
-  try {
-    localStorage.setItem("motion", paused ? "paused" : "moving")
-  } catch {}
-  paintMotion()
-})
-try {
-  root.classList.toggle("paused", localStorage.getItem("motion") === "paused")
-} catch {}
-lessMotion.addEventListener("change", paintMotion)
-paintMotion()
 const showcase = document.querySelector(".showcase")
 const items = [...showcase.querySelectorAll(".item")]
 const screenLink = showcase.querySelector(".screen a")
