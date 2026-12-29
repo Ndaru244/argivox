@@ -104,23 +104,21 @@ header figure { margin-top: 40px }
 figcaption { margin-top: 8px; font-size: .9rem }
 section { padding: clamp(40px, 6vw, 72px) 0; border-top: 1px solid var(--line) }
 h2 + * { margin-top: 28px }
-.stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 20px }
-.count { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap }
-.viewer { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 32px; align-items: start }
-.tabs { position: relative; display: grid; gap: 2px }
-.tabs a { padding: 10px 14px; border-radius: 6px; color: var(--text); text-decoration: none }
-.tabs a:hover { background: var(--surface) }
-.tabs a[aria-selected="true"] { background: var(--surface); font-weight: 700; box-shadow: inset 0 0 0 1px var(--line) }
-.tabs #tab-cpu { margin-top: 17px; position: relative }
-.tabs #tab-cpu::before { content: ""; position: absolute; inset: -10px 0 auto; border-top: 1px solid var(--line) }
-.hint { display: none; margin-top: 8px; font-size: .9rem }
-.panel + .panel { margin-top: 40px }
-.panel[role="tabpanel"] { margin-top: 0 }
-.panel p { margin: 4px 0 12px }
-.track.pinned .stage { position: sticky; top: var(--stick, 12px) }
-.pinned .panel p { min-height: 3.2em }
-.pinned .panel img { width: auto; max-width: 100%; max-height: max(160px, calc(100svh - 210px)); margin: 0 auto }
-.compact { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px 32px; margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); align-items: start }
+.showcase { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 28px }
+.item p { margin: 4px 0 12px }
+.item + .item { margin-top: 40px }
+.screen, .hint { display: none }
+.hint { margin-top: 8px; font-size: .9rem }
+@media (min-width: 781px) {
+  .showcase.live { grid-template-columns: 260px minmax(0, 1fr); gap: 48px; margin-top: 0 }
+  .live .item { display: flex; flex-direction: column; justify-content: center; min-height: 60vh; margin: 0 }
+  .live .item figure { display: none }
+  .live .item.active h3 { color: var(--accent) }
+  .live .screen { display: flex; align-items: center; position: sticky; top: 20vh; height: 60vh }
+  .screen figure { width: 100% }
+  .screen img { width: auto; max-width: 100%; max-height: 60vh; margin: 0 auto }
+}
+.compact { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px 48px; margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); align-items: start }
 .compact > div:last-child:not(:first-child) { display: grid; gap: 16px }
 .compact .narrow { width: min(100%, 320px) }
 .compact > p { max-width: 68ch }
@@ -141,14 +139,7 @@ dialog form { display: flex; align-items: center; justify-content: space-between
 dialog button { font: inherit; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent); cursor: pointer }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 28px 0; border-top: 1px solid var(--line); font-size: .9rem }
 @media (max-width: 780px) {
-  .viewer, .compact, .duo { grid-template-columns: minmax(0, 1fr) }
-  .viewer { gap: 16px }
-  .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin }
-  .tabs a { flex: none; min-height: 44px; border: 1px solid var(--line) }
-  .tabs #tab-cpu { margin-top: 0 }
-  .tabs #tab-cpu::before { content: none }
-  .pinned .panel p { min-height: 4.8em }
-  .pinned .panel img { max-height: max(140px, calc(100svh - 270px)) }
+  .compact, .duo { grid-template-columns: minmax(0, 1fr) }
   .hint { display: block }
   dialog img { width: 760px; max-width: none; max-height: none }
   dialog form { position: sticky; left: 0; width: 93vw }
@@ -179,70 +170,58 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
 <figure><a href="screenshots/overview.webp"><img src="screenshots/overview.webp" width="988" height="689" fetchpriority="high" alt="Argivox Overview showing CPU, memory, GPU, disk, network and battery graphs above a list of apps ranked by CPU usage"></a></figure>
 </header>
 <section id="features">
-<div class="track">
-<div class="stage">
-<div class="stage-head"><h2>What you can check</h2><span class="count" aria-hidden="true"></span></div>
-<div class="viewer">
-<div class="tabs">
-<a id="tab-apps" href="#view-apps">Apps</a>
-<a id="tab-processes" href="#view-processes">Processes</a>
-<a id="tab-cpu" href="#view-cpu">CPU</a>
-<a id="tab-memory" href="#view-memory">Memory</a>
-<a id="tab-gpu" href="#view-gpu">GPU</a>
-<a id="tab-disk" href="#view-disk">Disk</a>
-<a id="tab-network" href="#view-network">Network</a>
-<a id="tab-battery" href="#view-battery">Battery</a>
-<a id="tab-settings" href="#view-settings">Settings</a>
-</div>
+<h2>What you can check</h2>
+<p class="hint">Tap a screenshot to enlarge it.</p>
+<div class="showcase">
 <div>
-<div class="panel" id="view-apps">
+<div class="item" id="view-apps">
 <h3>Apps</h3>
 <p>Resource usage grouped by application, with search by name or PID.</p>
 <figure><a href="screenshots/apps.webp"><img src="screenshots/apps.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Apps page"></a></figure>
 </div>
-<div class="panel" id="view-processes">
+<div class="item" id="view-processes">
 <h3>Processes</h3>
 <p>A sortable process list with search, tree view, pinned processes, and process details.</p>
 <figure><a href="screenshots/processes.webp"><img src="screenshots/processes.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Processes page"></a></figure>
 </div>
-<div class="panel" id="view-cpu">
+<div class="item" id="view-cpu">
 <h3>CPU</h3>
 <p>Total utilization, per-core load, frequency, and temperature.</p>
 <figure><a href="screenshots/cpu.webp"><img src="screenshots/cpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox CPU page"></a></figure>
 </div>
-<div class="panel" id="view-memory">
+<div class="item" id="view-memory">
 <h3>Memory</h3>
 <p>Used, available, and free memory, swap, and zRAM.</p>
 <figure><a href="screenshots/memory.webp"><img src="screenshots/memory.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Memory page"></a></figure>
 </div>
-<div class="panel" id="view-gpu">
+<div class="item" id="view-gpu">
 <h3>GPU</h3>
 <p>Utilization, temperature, power, and dedicated memory, where available.</p>
 <figure><a href="screenshots/gpu.webp"><img src="screenshots/gpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox GPU page"></a></figure>
 </div>
-<div class="panel" id="view-disk">
+<div class="item" id="view-disk">
 <h3>Disk</h3>
 <p>Space used and available per mounted storage device.</p>
 <figure><a href="screenshots/disk.webp"><img src="screenshots/disk.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Disk page"></a></figure>
 </div>
-<div class="panel" id="view-network">
+<div class="item" id="view-network">
 <h3>Network</h3>
 <p>Link state, download and upload rate, and totals per Wi-Fi and Ethernet interface.</p>
 <figure><a href="screenshots/network.webp"><img src="screenshots/network.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Network page"></a></figure>
 </div>
-<div class="panel" id="view-battery">
+<div class="item" id="view-battery">
 <h3>Battery</h3>
 <p>Charge, health, power, and charge cycles, where available.</p>
 <figure><a href="screenshots/battery.webp"><img src="screenshots/battery.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Battery page"></a></figure>
 </div>
-<div class="panel" id="view-settings">
+<div class="item" id="view-settings">
 <h3>Settings</h3>
 <p>Theme, display density, refresh interval of 1, 2, or 5 seconds, graph range, compact layout, and visible overview cards.</p>
 <figure><a href="screenshots/settings.webp"><img src="screenshots/settings.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Settings page"></a></figure>
 </div>
 </div>
-</div>
-<p class="hint">Tap the screenshot to enlarge it.</p>
+<div class="screen">
+<figure><a href="screenshots/apps.webp"><img src="screenshots/apps.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Apps page"></a></figure>
 </div>
 </div>
 <div class="compact">
@@ -328,84 +307,23 @@ cargo test --locked --all-targets</code></pre>
 <form method="dialog"><strong></strong><button autofocus>Close</button></form>
 </dialog>
 <script>
-const list = document.querySelector(".tabs")
-const count = document.querySelector(".count")
-const tabs = [...list.children]
-const panels = tabs.map(tab => document.getElementById(tab.hash.slice(1)))
-const vertical = matchMedia("(min-width: 781px)")
-const orient = () => list.setAttribute("aria-orientation", vertical.matches ? "vertical" : "horizontal")
-function select(index) {
-  tabs.forEach((tab, i) => {
-    tab.setAttribute("aria-selected", i === index)
-    tab.tabIndex = i === index ? 0 : -1
-    panels[i].hidden = i !== index
-  })
-  count.textContent = `${index + 1} of ${tabs.length}`
-  list.scrollLeft = tabs[index].offsetLeft - (list.clientWidth - tabs[index].offsetWidth) / 2
-  for (const panel of panels.slice(index, index + 2)) panel.querySelector("img").loading = "eager"
-}
-const track = document.querySelector(".track")
-const stage = track.firstElementChild
-const screenHeight = () => document.documentElement.clientHeight
-const stepSize = () => screenHeight() * .35
-let scrolled = 0
-let stick = 12
-let pinned = false
-function layout() {
-  track.classList.add("pinned")
-  pinned = stage.offsetHeight + 24 <= screenHeight()
-  track.classList.toggle("pinned", pinned)
-  stick = Math.max(12, (screenHeight() - stage.offsetHeight) / 2)
-  track.style.setProperty("--stick", stick + "px")
-  track.style.height = pinned ? stage.offsetHeight + (tabs.length - 1) * stepSize() + "px" : ""
-}
+const showcase = document.querySelector(".showcase")
+const items = [...showcase.querySelectorAll(".item")]
+const screenLink = showcase.querySelector(".screen a")
+const screenImage = screenLink.querySelector("img")
 function sync() {
-  if (!pinned) return
-  const passed = (stick - track.getBoundingClientRect().top) / stepSize()
-  const index = Math.min(tabs.length - 1, Math.max(0, Math.round(passed)))
-  if (index === scrolled) return
-  scrolled = index
-  const focused = list.contains(document.activeElement)
-  select(index)
-  if (focused) tabs[index].focus({ preventScroll: true })
+  const passed = items.filter(item => item.getBoundingClientRect().top < innerHeight / 2)
+  const current = passed.at(-1) || items[0]
+  if (current.classList.contains("active")) return
+  items.forEach(item => item.classList.toggle("active", item === current))
+  const image = current.querySelector("img")
+  screenLink.href = screenImage.src = image.getAttribute("src")
+  screenImage.alt = image.alt
 }
-function choose(index) {
-  select(index)
-  scrolled = index
-  if (pinned) scrollTo({ top: track.getBoundingClientRect().top + scrollY - stick + index * stepSize(), behavior: "instant" })
-}
-list.setAttribute("role", "tablist")
-list.setAttribute("aria-label", "Views")
-orient()
-vertical.addEventListener("change", orient)
-tabs.forEach((tab, i) => {
-  tab.setAttribute("role", "tab")
-  tab.setAttribute("aria-controls", panels[i].id)
-  panels[i].setAttribute("role", "tabpanel")
-  panels[i].setAttribute("aria-labelledby", tab.id)
-  tab.addEventListener("click", event => {
-    event.preventDefault()
-    choose(i)
-  })
-})
-list.addEventListener("keydown", event => {
-  const current = tabs.indexOf(event.target)
-  const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key]
-  let next
-  if (step) next = (current + step + tabs.length) % tabs.length
-  else if (event.key === "Home") next = 0
-  else if (event.key === "End") next = tabs.length - 1
-  else if (event.key === " ") next = current
-  else return
-  event.preventDefault()
-  choose(next)
-  tabs[next].focus({ preventScroll: true })
-})
-select(0)
-layout()
-addEventListener("resize", layout)
-addEventListener("load", layout)
+showcase.classList.add("live")
+sync()
 addEventListener("scroll", sync, { passive: true })
+addEventListener("resize", sync)
 const preview = document.querySelector("dialog")
 if (preview.showModal) {
   const full = document.createElement("img")
