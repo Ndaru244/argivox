@@ -119,8 +119,12 @@ h2 + * { margin-top: 28px }
 .screen, .hint { display: none }
 .hint { margin-top: 8px; font-size: .9rem }
 @media (min-width: 781px) {
-  .showcase.live { grid-template-columns: 260px minmax(0, 1fr); gap: 48px; margin-top: 0 }
-  .live .item { display: flex; flex-direction: column; justify-content: center; min-height: 60vh; margin: 0 }
+  .showcase.live { grid-template-columns: 280px minmax(0, 1fr); gap: 24px; margin-top: 0 }
+  .live .item { display: flow-root; min-height: 60vh; margin: 0 }
+  .live .item:last-child .copy { margin-bottom: calc(30vh - 80px) }
+  .live .copy { position: sticky; top: calc(50vh - 56px); margin-top: calc(30vh - 56px); padding: 16px; border: 1px solid transparent; border-radius: 8px }
+  .live .item.active .copy { background: var(--surface); border-color: var(--line) }
+  .live .copy p { margin-bottom: 0 }
   .live .item figure { display: none }
   .live .item.active h3 { color: var(--accent) }
   .live .screen { display: flex; align-items: center; position: sticky; top: 20vh; height: 60vh }
@@ -189,48 +193,66 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
 <div class="showcase">
 <div>
 <div class="item" id="view-apps">
+<div class="copy">
 <h3>Apps</h3>
 <p>Resource usage grouped by application, with search by name or PID.</p>
+</div>
 <figure><a href="screenshots/apps.webp"><img src="screenshots/apps.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Apps page"></a></figure>
 </div>
 <div class="item" id="view-processes">
+<div class="copy">
 <h3>Processes</h3>
 <p>A sortable process list with search, tree view, pinned processes, and process details.</p>
+</div>
 <figure><a href="screenshots/processes.webp"><img src="screenshots/processes.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Processes page"></a></figure>
 </div>
 <div class="item" id="view-cpu">
+<div class="copy">
 <h3>CPU</h3>
 <p>Total utilization, per-core load, frequency, and temperature.</p>
+</div>
 <figure><a href="screenshots/cpu.webp"><img src="screenshots/cpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox CPU page"></a></figure>
 </div>
 <div class="item" id="view-memory">
+<div class="copy">
 <h3>Memory</h3>
 <p>Used, available, and free memory, swap, and zRAM.</p>
+</div>
 <figure><a href="screenshots/memory.webp"><img src="screenshots/memory.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Memory page"></a></figure>
 </div>
 <div class="item" id="view-gpu">
+<div class="copy">
 <h3>GPU</h3>
 <p>Utilization, temperature, power, and dedicated memory, where available.</p>
+</div>
 <figure><a href="screenshots/gpu.webp"><img src="screenshots/gpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox GPU page"></a></figure>
 </div>
 <div class="item" id="view-disk">
+<div class="copy">
 <h3>Disk</h3>
 <p>Space used and available per mounted storage device.</p>
+</div>
 <figure><a href="screenshots/disk.webp"><img src="screenshots/disk.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Disk page"></a></figure>
 </div>
 <div class="item" id="view-network">
+<div class="copy">
 <h3>Network</h3>
 <p>Link state, download and upload rate, and totals per Wi-Fi and Ethernet interface.</p>
+</div>
 <figure><a href="screenshots/network.webp"><img src="screenshots/network.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Network page"></a></figure>
 </div>
 <div class="item" id="view-battery">
+<div class="copy">
 <h3>Battery</h3>
 <p>Charge, health, power, and charge cycles, where available.</p>
+</div>
 <figure><a href="screenshots/battery.webp"><img src="screenshots/battery.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Battery page"></a></figure>
 </div>
 <div class="item" id="view-settings">
+<div class="copy">
 <h3>Settings</h3>
 <p>Theme, display density, refresh interval of 1, 2, or 5 seconds, graph range, compact layout, and visible overview cards.</p>
+</div>
 <figure><a href="screenshots/settings.webp"><img src="screenshots/settings.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Settings page"></a></figure>
 </div>
 </div>
@@ -346,14 +368,21 @@ const showcase = document.querySelector(".showcase")
 const items = [...showcase.querySelectorAll(".item")]
 const screenLink = showcase.querySelector(".screen a")
 const screenImage = screenLink.querySelector("img")
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
+function distance(item) {
+  const box = item.querySelector(".copy").getBoundingClientRect()
+  return Math.abs((box.top + box.bottom) / 2 - innerHeight / 2)
+}
 function sync() {
-  const passed = items.filter(item => item.getBoundingClientRect().top < innerHeight / 2)
-  const current = passed.at(-1) || items[0]
+  const current = items.reduce((best, item) => distance(item) < distance(best) ? item : best)
   if (current.classList.contains("active")) return
   items.forEach(item => item.classList.toggle("active", item === current))
   const image = current.querySelector("img")
   screenLink.href = screenImage.src = image.getAttribute("src")
   screenImage.alt = image.alt
+  if (!reducedMotion.matches) screenImage.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 220 })
+  const next = items[items.indexOf(current) + 1]
+  if (next && screenLink.offsetParent) new Image().src = next.querySelector("img").getAttribute("src")
 }
 showcase.classList.add("live")
 sync()
