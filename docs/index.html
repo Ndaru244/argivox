@@ -7,7 +7,8 @@
 <link rel="canonical" href="https://ndaru244.github.io/argivox/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="Ndaru244">
-<meta name="theme-color" content="#0b1115">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f6f5">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1d1f">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Argivox">
 <meta property="og:locale" content="en">
@@ -34,8 +35,8 @@
   "image": "https://ndaru244.github.io/argivox/screenshots/overview.png",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Fedora 45 x86_64",
-  "softwareVersion": "0.1.0",
-  "downloadUrl": "https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0-1.fc45.x86_64.rpm",
+  "softwareVersion": "0.2.0",
+  "downloadUrl": "https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0-1.fc45.x86_64.rpm",
   "softwareRequirements": "GTK 4.12 or later",
   "sameAs": "https://github.com/Ndaru244/argivox",
   "featureList": ["System overview graphs", "Resource usage grouped by app", "Sortable process list with search and tree view", "CPU, memory, GPU, disk, network, and battery data", "Compact mode"],
@@ -63,234 +64,315 @@
 </script>
 <link rel="icon" type="image/png" sizes="512x512" href="argivox.png">
 <link rel="apple-touch-icon" href="argivox.png">
+<script>
+try {
+  const saved = localStorage.getItem("theme")
+  if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved
+} catch {}
+</script>
 <style>
 * { box-sizing: border-box }
-:root { color-scheme: dark; --accent: #56e4c9; --line: #2b373d; --muted: #b5c3ca }
-body { margin: auto; width: min(1120px, 90%); background: #0b1115; color: #f1f6f7; font: 16px/1.6 system-ui, sans-serif }
-a { color: var(--accent); text-underline-offset: 4px }
-a:hover { color: white }
-:focus-visible { outline: 3px solid #f3bc62; outline-offset: 4px }
-nav, footer, .links, .brand, figcaption, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px }
-nav, footer, figcaption { justify-content: space-between }
-nav, footer { padding: 22px 0; font-size: .94rem }
-html { --nav-height: 81px; scroll-padding-top: calc(var(--nav-height) + 12px) }
-main { padding-top: var(--nav-height) }
-nav {
-  position: fixed; inset: 0 0 auto; z-index: 10;
-  padding-inline: max(5%, (100% - 1120px) / 2);
-  background: #0b1115; border-bottom: 1px solid var(--line);
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f6f5, #1c1d1f); --surface: light-dark(#ebebe9, #27282b);
+  --text: light-dark(#1d1e20, #eeeeec); --muted: light-dark(#55585c, #b4b6b9);
+  --line: light-dark(#d4d4d1, #3b3d41); --grid: light-dark(#ececea, #202123);
+  --accent: light-dark(#0b6b56, #4fe0b8); --on-accent: light-dark(#fff, #08271f);
 }
-nav a, .actions a { text-decoration: none }
-.brand { gap: 10px; color: white; font-size: 1.2rem; font-weight: 700 }
-.links a { color: #d6e0e5 }
-.links a:hover { color: var(--accent) }
-section, footer { border-top: 1px solid var(--line) }
-header, section { display: grid; gap: clamp(24px, 5vw, 72px); padding: clamp(36px, 6vw, 80px) 0 }
-header { grid-template-columns: 2fr 3fr; align-items: center; position: relative; isolation: isolate }
-header::before {
-  content: ""; position: absolute; inset: 0 -5%; z-index: -2;
-  background: radial-gradient(ellipse at 75% 50%, #0ba9902b, transparent 60%);
+:root[data-theme="light"] { color-scheme: light }
+:root[data-theme="dark"] { color-scheme: dark }
+html { background: linear-gradient(var(--grid) 1px, transparent 1px) 50% 0 / 32px 32px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 0 / 32px 32px, var(--bg) }
+body { margin: 0 auto; width: min(1080px, 100% - 40px); color: var(--text); font: 16px/1.6 "Adwaita Sans", Cantarell, system-ui, sans-serif }
+a { color: var(--accent); text-underline-offset: 3px }
+a:hover { text-decoration-thickness: 2px }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+h1, h2, h3, p, figure, dl, dd { margin: 0 }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance }
+h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); max-width: 19ch; letter-spacing: -.02em }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem) }
+h3 { font-size: 1.1rem }
+p, dd, figcaption { color: var(--muted) }
+.theme[data-next="dark"] .sun, .theme[data-next="light"] .moon { display: none }
+.theme { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer }
+.theme:hover { background: var(--surface) }
+.theme[hidden] { display: none }
+.signal { position: fixed; inset: auto 0 0; height: 80px; z-index: -1; overflow: hidden; pointer-events: none; opacity: .14 }
+.signal svg { position: absolute; left: 0; bottom: 0; width: 200%; height: 100% }
+.signal svg + svg { opacity: .5 }
+.signal path { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke }
+@keyframes flow { to { transform: translateX(-50%) } }
+@media (prefers-reduced-motion: no-preference) {
+  .signal svg { animation: flow 48s linear infinite }
+  .signal svg + svg { animation-duration: 80s }
 }
-.trace { position: absolute; bottom: 0; width: 100%; height: 72px; z-index: -1; pointer-events: none }
-.trace path { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: .36 }
-.trace path:first-child { stroke: #699cfe; opacity: .26 }
-.links a { position: relative; padding: 6px 0 }
-.links a::after {
-  content: ""; position: absolute; inset: auto 0 0; height: 2px;
-  background: var(--accent); transform: scaleX(0); transform-origin: left;
-}
-.links a:is(:hover,:focus-visible)::after { transform: scaleX(1) }
-.actions .primary { display: inline-flex; align-items: center; gap: 10px }
-.actions a:not(.primary):hover { border-color: var(--accent) }
+header { padding: clamp(24px, 5vh, 72px) 0 clamp(48px, 7vw, 88px) }
+header p { margin-top: 16px; font-size: 1.15rem; max-width: 58ch }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 20px }
+.actions a, footer a { display: inline-flex; align-items: center; min-height: 44px }
+.actions .button { justify-content: center }
+.skip { position: absolute; left: 8px; top: -100px; z-index: 20; padding: 12px 16px; border-radius: 6px; background: var(--accent); color: var(--on-accent) }
+.skip:focus { top: 8px }
+main:focus { outline: none }
+.button { padding: 11px 20px; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none }
+.button:hover { text-decoration: underline }
+header .meta { margin-top: 12px; font-size: .9rem }
+.next { width: fit-content; max-width: 100%; margin-top: 12px }
+.cmd { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-left: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px }
+.cmd code { padding: 6px 0; font-size: .82rem; overflow-wrap: anywhere; user-select: all }
+.copy-button { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; margin-left: auto; border: 0; border-left: 1px solid var(--line); background: none; color: var(--text); cursor: pointer }
+.copy-button:hover { color: var(--accent) }
+.copy-button[hidden], .copy-button .done, .copy-button.ok .clip { display: none }
+.copy-button.ok .done { display: block; color: var(--accent) }
+header .next .meta { margin-top: 6px; font-size: .82rem }
+.code { position: relative; margin-top: 12px }
+.code pre { margin: 0; padding-right: 56px; min-height: 52px; white-space: pre-wrap; overflow-wrap: anywhere }
+.code .copy-button { position: absolute; top: 4px; right: 4px; border: 0; border-radius: 4px; background: var(--surface) }
+.copied { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+figure img { display: block; width: 100%; height: auto }
 figure > a { display: block; cursor: zoom-in }
-dialog { padding: 0; background: #101519; border: 1px solid #465451; border-radius: 14px; max-width: 95vw; max-height: 95dvh }
-dialog::backdrop { background: #03070aeb }
-dialog img { display: block; width: min(94vw, 960px); height: auto; max-height: 82dvh; object-fit: contain }
-dialog form { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px }
-dialog button { font: inherit; border: none; color: var(--accent); background: transparent; padding: 8px; cursor: pointer }
-dialog button:hover { color: white }
-h2::before { content: ""; display: block; width: 36px; height: 3px; background: var(--accent); margin-bottom: 16px }
-.grid > div { border-top: 1px solid var(--line); padding-top: 16px }
-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; list-style: none }
-summary::-webkit-details-marker { display: none }
-summary::after { content: ""; flex: none; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-right: 6px }
-details[open] summary::after { transform: rotate(225deg) }
-@keyframes enter {
-  from { opacity: 0; transform: translateY(14px) }
-  to { opacity: 1; transform: translateY(0) }
+header figure { margin-top: 24px }
+figcaption { margin-top: 8px; font-size: .9rem }
+section { padding: clamp(40px, 6vw, 72px) 0; border-top: 1px solid var(--line) }
+h2 + * { margin-top: 28px }
+.showcase { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 28px }
+.item p { margin: 4px 0 12px }
+.item + .item { margin-top: 40px }
+.screen, .hint { display: none }
+.hint { margin-top: 8px; font-size: .9rem }
+@media (min-width: 781px) {
+  .showcase.live { grid-template-columns: 280px minmax(0, 1fr); gap: 24px; margin-top: 0 }
+  .live .item { display: flow-root; min-height: 45vh; margin: 0 }
+  .live .item:last-child .copy { margin-bottom: calc(30vh - 80px) }
+  .live .copy { position: sticky; top: calc(50vh - 56px); margin-top: calc(30vh - 56px); padding: 16px; border: 1px solid transparent; border-radius: 8px }
+  .live .item.active .copy { background: var(--surface); border-color: var(--line) }
+  .live .copy p { margin-bottom: 0 }
+  .live .item figure { display: none }
+  .live .item.active h3 { color: var(--accent) }
+  .live .screen { display: flex; align-items: center; position: sticky; top: 20vh; height: 60vh }
+  .screen figure { width: 100% }
+  .screen img { width: auto; max-width: 100%; max-height: 60vh; margin: 0 auto }
 }
-@keyframes draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
-@keyframes expand { from { opacity: 0; transform: scale(.96) } }
+.hardware { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line) }
+.hardware > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; margin-top: 16px }
+.hardware h4 { margin: 8px 0 0; font-size: 1rem }
+.hardware p { font-size: .9rem }
+.compact { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px 48px; margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); align-items: start }
+.compact > div:last-child:not(:first-child) { display: grid; gap: 16px }
+.compact .narrow { width: min(100%, 320px) }
+.compact > p { max-width: 68ch }
+.intro { max-width: 72ch }
+.intro p + p { margin-top: 8px }
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 48px; margin-top: 32px; align-items: start }
+.duo p, .duo pre { margin-top: 12px }
+.duo h3 ~ h3 { margin-top: 32px }
+details { margin-top: 20px }
+details p { margin-top: 12px; max-width: 72ch }
+pre { overflow: auto; background: var(--surface); border-radius: 6px; padding: 14px 16px; font: .9rem/1.7 "Adwaita Mono", ui-monospace, monospace }
+p code { color: var(--text); overflow-wrap: anywhere }
+summary { cursor: pointer; padding: 10px 0; color: var(--accent); font-weight: 700 }
+dialog { padding: 0; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; max-width: 95vw; max-height: 95dvh }
+dialog::backdrop { background: #000c }
+dialog img { display: block; width: min(94vw, 988px); height: auto; max-height: 82dvh; object-fit: contain }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 16px }
+dialog button { font: inherit; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent); cursor: pointer }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 16px 0; border-top: 1px solid var(--line); font-size: .9rem }
+@media (max-width: 780px) {
+  .hardware > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px }
+  .compact, .duo { grid-template-columns: minmax(0, 1fr) }
+  .hint { display: block }
+  dialog img { width: 760px; max-width: none; max-height: none }
+  dialog form { position: sticky; left: 0; width: 93vw }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere }
+}
+@media (max-width: 420px) {
+  .button { width: 100%; text-align: center }
+}
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
-  header > div, figure, .reveal { animation: enter .55s cubic-bezier(.2,.75,.25,1) backwards }
-  figure { animation-delay: .1s }
-  .trace path { stroke-dasharray: 1; animation: draw 1.6s ease-out backwards }
-  .trace path:first-child { animation-delay: .18s }
-  .actions a, figure img, .links a::after, summary::after { transition: transform .22s ease, background-color .22s, border-color .22s }
-  .actions a:hover { transform: translateY(-2px) }
-  .actions a:active { transform: scale(.98) }
-  figure a:is(:hover,:focus-visible) img { transform: translateY(-4px); border-color: var(--accent) }
-  dialog[open] { animation: expand .22s ease-out }
-  details[open] > :not(summary) { animation: enter .25s ease-out }
-  @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
-    details::details-content {
-      display: block; overflow: clip; height: 0; interpolate-size: allow-keywords;
-      transition: height .3s ease, content-visibility .3s allow-discrete;
-    }
-    details[open]::details-content { height: auto }
-  }
+  .reveal { opacity: 0; translate: 0 16px }
+  .reveal.shown { opacity: 1; translate: 0 0; transition: opacity .4s ease, translate .4s ease }
 }
-section { grid-template-columns: 1fr 2.3fr }
-header > *, section > * { min-width: 0 }
-h1, h2, h3, p, figure { margin: 0 }
-h1, h2 { line-height: 1.12; letter-spacing: -.045em }
-h1 { font-size: clamp(3.6rem, 7vw, 5.8rem); margin: 12px 0 }
-h2 { font-size: clamp(1.8rem, 3vw, 2.35rem) }
-h3 { margin: 32px 0 8px; font-size: 1.22rem }
-p, figcaption { color: var(--muted) }
-p + p { margin-top: 14px }
-header p { font-size: 1.15rem; max-width: 34ch }
-small { color: var(--accent); font: 600 .88rem monospace }
-.actions { margin: 28px 0 12px; gap: 12px }
-.actions a { padding: 11px 18px; border-radius: 8px; font-weight: 650; border: 1px solid #43535a }
-.actions .primary { color: #092a26; background: var(--accent); border-color: transparent }
-.actions .primary:hover { background: #9af6e3 }
-figure img { display: block; width: 100%; height: auto; border: 1px solid #465451; border-radius: 12px; box-shadow: 0 14px 38px #0004 }
-figcaption { margin-top: 12px; font-size: .88rem }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 36px }
-.grid p { margin-top: 4px }
-.grid h3, h3.sub { margin: 0; font-size: 1.05rem }
-.shots figure { margin-bottom: 14px }
-.wide { grid-column: 1 / -1 }
-.shots figure img { box-shadow: none }
-h3.sub { margin: 40px 0 16px; color: var(--accent); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase }
-h3.sub:first-child { margin-top: 0 }
-pre { overflow: auto; background: #192228; border: 1px solid var(--line); border-radius: 8px; padding: 16px; font-size: .92rem; line-height: 1.75 }
-p code { color: #e1f4ef; overflow-wrap: anywhere }
-details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 20px }
-summary { cursor: pointer; color: var(--accent); font-weight: 600 }
-details p { margin-top: 12px }
-@media (max-width: 820px) {
-  header, section { grid-template-columns: 1fr }
-  header p { max-width: none }
-  .trace { height: 32px }
-  nav, .links { gap: 14px }
-}
-@media (max-width: 560px) {
-  html { --nav-height: 104px }
-  nav { padding-block: 10px }
-  .grid { grid-template-columns: 1fr; gap: 18px }
-  .links { width: 100%; justify-content: space-between; font-size: .86rem; gap: 6px }
-  .actions a { padding: 10px 13px }
-  pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem }
-}
-@media (max-width: 380px) {
-  nav { display: grid; grid-template-columns: auto 1fr auto; gap: 8px }
-  .links { display: contents }
-  .links a:last-child { grid-area: 1 / 3 }
-  .brand { grid-column: 1 / 3 }
-  .links a { text-align: center }
-  .actions a { width: 100%; text-align: center; justify-content: center }
+nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 8px; padding: 10px 0; background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax -1px) }
+nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); text-decoration: none }
+.brand { margin-right: auto; gap: 10px; font-weight: 700; font-size: 1.05rem }
+.links { display: flex; gap: 4px }
+.links a { padding: 0 14px; border-radius: 6px }
+.links a:hover, .links a[aria-current] { background: var(--surface); color: var(--text) }
+.links a[aria-current] { font-weight: 700 }
+nav .get { padding: 0 16px; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 700 }
+nav .get:hover { color: var(--on-accent); text-decoration: underline }
+.menu { display: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer }
+.menu:hover { background: var(--surface) }
+main, section { scroll-margin-top: 65px }
+@media (max-width: 780px) {
+  nav { flex-wrap: wrap }
+  nav .get { display: none }
+  .links { order: 1; width: 100%; flex-wrap: wrap }
+  .nav-ready .menu:not([hidden]) { display: inline-flex; align-items: center }
+  .nav-ready .links { display: none; flex-direction: column; padding-top: 8px; border-top: 1px solid var(--line) }
+  .nav-ready nav.open .links { display: flex }
 }
 </style>
+<a class="skip" href="#content">Skip to content</a>
+<div class="signal" aria-hidden="true">
+<svg viewBox="0 0 2400 100" preserveAspectRatio="none"><path d="M0 92H140C160 92 164 88 172 74L192 30Q200 18 208 30L228 74C236 88 240 92 260 92H620C640 92 644 88 652 74L672 58Q680 46 688 58L708 74C716 88 720 92 740 92H940C960 92 964 88 972 74L992 44Q1000 32 1008 44L1028 74C1036 88 1040 92 1060 92H1340C1360 92 1364 88 1372 74L1392 30Q1400 18 1408 30L1428 74C1436 88 1440 92 1460 92H1820C1840 92 1844 88 1852 74L1872 58Q1880 46 1888 58L1908 74C1916 88 1920 92 1940 92H2140C2160 92 2164 88 2172 74L2192 44Q2200 32 2208 44L2228 74C2236 88 2240 92 2260 92H2400"/></svg>
+<svg viewBox="0 0 2400 100" preserveAspectRatio="none"><path d="M0 96H360C380 96 384 92 392 78L412 68Q420 56 428 68L448 78C456 92 460 96 480 96H780C800 96 804 92 812 78L832 42Q840 30 848 42L868 78C876 92 880 96 900 96H1560C1580 96 1584 92 1592 78L1612 68Q1620 56 1628 68L1648 78C1656 92 1660 96 1680 96H1980C2000 96 2004 92 2012 78L2032 42Q2040 30 2048 42L2068 78C2076 92 2080 96 2100 96H2400"/></svg>
+</div>
 <nav aria-label="Main">
-<a class="brand" href="#overview"><img src="argivox.png" width="34" height="34" alt="">Argivox</a>
-<div class="links">
+<a class="brand" href="#overview"><img src="argivox.png" width="32" height="32" alt="">Argivox</a>
+<div class="links" id="menu">
+<a href="#features">Views</a>
 <a href="#install">Installation</a>
-<a href="#features">Features</a>
 <a href="#contribute">Contributing</a>
-<a href="https://github.com/Ndaru244/argivox">GitHub ↗</a>
+<a href="https://github.com/Ndaru244/argivox">GitHub</a>
 </div>
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu" hidden>Menu</button>
+<button class="theme theme-toggle" type="button" hidden>
+<svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.600 6.400 19 5"/></svg>
+<svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></svg>
+</button>
+<a class="get" href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0-1.fc45.x86_64.rpm">Download</a>
 </nav>
-<main>
+<main id="content" tabindex="-1">
 <header id="overview">
-<svg class="trace" aria-hidden="true" viewBox="0 0 1120 72" preserveAspectRatio="none">
-<path pathLength="1" d="M0 52H58L94 48L137 54L180 34L212 42L254 38L296 53L356 50L392 56L440 39L479 47L530 49L581 24L616 38L648 32L679 43L730 46L785 37L836 56L902 51L938 29L980 43L1032 36L1060 52H1120"/>
-<path pathLength="1" d="M0 59H88L123 56L166 58L218 47L251 52L282 32L318 43L346 40L380 54L422 56L467 48L505 57L553 53L600 56L642 43L672 48L705 20L740 42L763 33L817 50L869 42L905 55L963 52L1004 57L1057 49L1090 54H1120"/>
-</svg>
-<div>
-<small>0.1.0 · Fedora 45 · x86_64</small>
-<h1>Argivox</h1>
-<p>A Linux system monitor for tracking hardware activity and resource usage by app and process.</p>
+<h1>See which apps are using your Linux machine</h1>
+<p>Argivox is a GTK4 system monitor. It graphs CPU, memory, GPU, disk, network, and battery, and lists usage by app and by process.</p>
 <div class="actions">
-<a class="primary" href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0-1.fc45.x86_64.rpm"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download RPM</a>
-<a href="#manual">Manual install</a>
+<a class="button" href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0-1.fc45.x86_64.rpm">Download RPM for Fedora 45</a>
+<a href="#manual">Install from tar.gz</a>
 </div>
+<p class="meta">Version 0.2.0 · x86_64 · MIT license</p>
+<div class="next">
+<div class="cmd"><code>dnf install ./argivox-0.2.0-1.fc45.x86_64.rpm</code><button class="copy-button" type="button" aria-label="Copy command" title="Copy command" hidden><svg class="clip" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><svg class="done" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></button></div>
+<p class="meta">Run as an administrator after downloading. <a href="#install">Installation steps</a></p>
+<span class="copied" role="status"></span>
 </div>
-<figure>
-<a href="screenshots/overview.webp"><img src="screenshots/overview.webp" width="988" height="689" fetchpriority="high" alt="Argivox Overview showing CPU, memory, GPU, disk, network and battery graphs above a list of apps ranked by CPU usage"></a>
-<figcaption>Overview <a href="screenshots/overview.webp">Enlarge preview</a></figcaption>
-</figure>
+<figure><a href="screenshots/overview.webp"><img src="screenshots/overview.webp" width="988" height="689" fetchpriority="high" alt="Argivox Overview showing CPU, memory, GPU, disk, network and battery graphs above a list of apps ranked by CPU usage"></a></figure>
 </header>
+<section id="features">
+<h2>Views</h2>
+<p class="hint">Tap a screenshot to enlarge it.</p>
+<div class="showcase">
+<div>
+<div class="item" id="view-apps">
+<div class="copy">
+<h3>Apps</h3>
+<p>Resource usage grouped by application, with search by name or PID.</p>
+</div>
+<figure><a href="screenshots/apps.webp"><img src="screenshots/apps.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Apps page"></a></figure>
+</div>
+<div class="item" id="view-processes">
+<div class="copy">
+<h3>Processes</h3>
+<p>A sortable process list with search, tree view, pinned processes, and process details.</p>
+</div>
+<figure><a href="screenshots/processes.webp"><img src="screenshots/processes.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Processes page"></a></figure>
+</div>
+<div class="item" id="view-settings">
+<div class="copy">
+<h3>Settings</h3>
+<p>Theme, display density, refresh interval of 1, 2, or 5 seconds, graph range, compact layout, and visible overview cards.</p>
+</div>
+<figure><a href="screenshots/settings.webp"><img src="screenshots/settings.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Settings page"></a></figure>
+</div>
+</div>
+<div class="screen">
+<figure><a href="screenshots/apps.webp"><img src="screenshots/apps.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Apps page"></a></figure>
+</div>
+</div>
+<div class="hardware">
+<h3>Hardware</h3>
+<div>
+<div id="view-cpu">
+<figure><a href="screenshots/cpu.webp"><img src="screenshots/cpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox CPU page"></a></figure>
+<h4>CPU</h4>
+<p>Total utilization, per-core load, frequency, and temperature.</p>
+</div>
+<div id="view-memory">
+<figure><a href="screenshots/memory.webp"><img src="screenshots/memory.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Memory page"></a></figure>
+<h4>Memory</h4>
+<p>Used, available, and free memory, swap, and zRAM.</p>
+</div>
+<div id="view-gpu">
+<figure><a href="screenshots/gpu.webp"><img src="screenshots/gpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox GPU page"></a></figure>
+<h4>GPU</h4>
+<p>Utilization, temperature, power, and dedicated memory, where available.</p>
+</div>
+<div id="view-disk">
+<figure><a href="screenshots/disk.webp"><img src="screenshots/disk.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Disk page"></a></figure>
+<h4>Disk</h4>
+<p>Space used and available per mounted storage device.</p>
+</div>
+<div id="view-network">
+<figure><a href="screenshots/network.webp"><img src="screenshots/network.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Network page"></a></figure>
+<h4>Network</h4>
+<p>Link state, download and upload rate, and totals per Wi-Fi and Ethernet interface.</p>
+</div>
+<div id="view-battery">
+<figure><a href="screenshots/battery.webp"><img src="screenshots/battery.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Battery page"></a></figure>
+<h4>Battery</h4>
+<p>Charge, health, power, and charge cycles, where available.</p>
+</div>
+</div>
+</div>
+<div class="compact">
+<div><h3>Compact Mode</h3><p>A small window with the overview cards, in one row or stacked.</p></div>
+<div>
+<figure><a href="screenshots/compact-horizontal.webp"><img src="screenshots/compact-horizontal.webp" width="1318" height="155" loading="lazy" decoding="async" alt="Argivox compact mode, horizontal layout"></a></figure>
+<figure class="narrow"><a href="screenshots/compact-vertical.webp"><img src="screenshots/compact-vertical.webp" width="423" height="475" loading="lazy" decoding="async" alt="Argivox compact mode, vertical layout"></a></figure>
+</div>
+</div>
+<div class="compact"><h3>Limits</h3><p>Process action: End Process (SIGTERM) on own processes only. No per-process network, disk I/O, or GPU data. CPU temperature: k10temp, coretemp, zenpower only.</p></div>
+</section>
 <section id="install">
 <h2>Installation</h2>
-<div>
+<div class="intro">
 <p>Tested on a single Fedora Workstation 45 x86_64 system with GNOME 51.2 on Wayland. Other environments remain unverified.</p>
 <p>Remove any manual installation before switching to the RPM to avoid duplicate launchers.</p>
+</div>
+<div class="duo">
+<div>
 <h3>Fedora 45 RPM</h3>
-<p><a href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0-1.fc45.x86_64.rpm">Download the RPM</a> and run this command as an administrator from the download folder. DNF installs the required dependencies.</p>
-<pre tabindex="0"><code>dnf install ./argivox-0.1.0-1.fc45.x86_64.rpm</code></pre>
+<p><a href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0-1.fc45.x86_64.rpm">Download the RPM</a> and run this command as an administrator from the download folder. DNF installs the required dependencies.</p>
+<pre tabindex="0"><code>dnf install ./argivox-0.2.0-1.fc45.x86_64.rpm</code></pre>
 <p>Open Argivox from the application menu or run <code>argivox</code>. To uninstall, run <code>dnf remove argivox</code> as an administrator.</p>
 <details>
 <summary>Verify the RPM signature and checksum (optional)</summary>
-<p>If the system requires signature checks for local packages, complete these steps before installation. Save the <a href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0-1.fc45.x86_64.rpm.sha256">SHA-256 checksum</a> and <a href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-public.asc">public key</a> in the same folder as the RPM.</p>
-<pre tabindex="0"><code>sha256sum -c argivox-0.1.0-1.fc45.x86_64.rpm.sha256 &amp;&amp;
+<p>If the system requires signature checks for local packages, complete these steps before installation. Save the <a href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0-1.fc45.x86_64.rpm.sha256">SHA-256 checksum</a> and <a href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-public.asc">public key</a> in the same folder as the RPM.</p>
+<pre tabindex="0"><code>sha256sum -c argivox-0.2.0-1.fc45.x86_64.rpm.sha256 &amp;&amp;
 gpg --show-keys --fingerprint argivox-public.asc</code></pre>
 <p>Continue only if the checksum passes and the full fingerprint matches the trusted signing key.</p>
 <p>2400 7569 9BB2 079A 834A 194E 8EB6 8DCA 20F4 4A81</p>
 <p>Run the following commands as an administrator. Importing the key adds it to the system RPM trust database.</p>
 <pre tabindex="0"><code>rpmkeys --import argivox-public.asc &amp;&amp;
-rpmkeys --checksig --verbose argivox-0.1.0-1.fc45.x86_64.rpm</code></pre>
+rpmkeys --checksig --verbose argivox-0.2.0-1.fc45.x86_64.rpm</code></pre>
 <p>Check that the signature and digests are valid before running the installation command above.</p>
 </details>
+</div>
+<div>
 <h3 id="manual">Manual installation without root access</h3>
-<a href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0.tar.gz">Download tar.gz</a> · <a href="https://github.com/Ndaru244/argivox/releases/download/v0.1.0/argivox-0.1.0.tar.gz.sha256">SHA-256</a>
+<p><a href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0.tar.gz">Download tar.gz</a> · <a href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0.tar.gz.sha256">SHA-256</a></p>
 <p>Use Fedora Workstation 45 on x86_64 with GTK 4.12 or later. Save the archive and checksum in a new, empty folder, then run these commands there.</p>
-<pre tabindex="0"><code>sha256sum -c argivox-0.1.0.tar.gz.sha256 &amp;&amp;
-tar -xzf argivox-0.1.0.tar.gz &amp;&amp;
-cd argivox-0.1.0 &amp;&amp;
+<pre tabindex="0"><code>sha256sum -c argivox-0.2.0.tar.gz.sha256 &amp;&amp;
+tar -xzf argivox-0.2.0.tar.gz &amp;&amp;
+cd argivox-0.2.0 &amp;&amp;
 ./install.sh</code></pre>
 <p>Open Argivox from the application menu or run <code>~/.local/bin/argivox</code>. Keep the extracted folder. To uninstall or prepare for an upgrade, run this command from that folder.</p>
 <pre tabindex="0"><code>./install.sh uninstall</code></pre>
+
+</div>
+</div>
 <details>
 <summary>Test environment and results</summary>
 <p>The test system used GTK 4.24.2 and glibc 2.44. Fastfetch reported a Ryzen 7 7445HS, 14.87 GiB of RAM, a Radeon 740M, and a GeForce RTX 3050 Laptop GPU.</p>
-<p>The RPM was installed and removed in an isolated root using a copy of the Fedora RPM database with scripts and triggers disabled. Installation through DNF and launching from the desktop menu remain untested.</p>
-<p>The tar.gz smoke test covered installation, rejection of a duplicate install, a 12-second run, and removal. GPU sensor accuracy, extended sessions, KDE Plasma, X11, ARM, and other distributions remain unverified.</p>
+<p>The 0.2.0 tar.gz was installed, tested manually, and removed. The manual test covered launching from the application menu, the Overview, Apps, and Processes views, search, sorting, End Process, minimizing and restoring the window, and closing it. The 0.2.0 RPM was installed through DNF, and its signature, checksum, and installed files were verified. GPU sensor accuracy, extended sessions, KDE Plasma, X11, ARM, and other distributions remain unverified.</p>
 </details>
-</div>
-</section>
-<section id="features">
-<h2>Features</h2>
-<div>
-<div class="grid shots">
-<div><figure><a href="screenshots/overview.webp"><img src="screenshots/overview.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Overview page"></a></figure><h3>Overview</h3><p>System graphs and a list of apps ranked by CPU or memory usage.</p></div>
-<div><figure><a href="screenshots/apps.webp"><img src="screenshots/apps.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Apps page"></a></figure><h3>Apps</h3><p>Resource usage grouped by application, with search by name or PID.</p></div>
-<div><figure><a href="screenshots/processes.webp"><img src="screenshots/processes.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Processes page"></a></figure><h3>Processes</h3><p>A sortable process list with search, tree view, pinned processes, and process details.</p></div>
-</div>
-<h3 class="sub">Hardware</h3>
-<div class="grid shots">
-<div><figure><a href="screenshots/cpu.webp"><img src="screenshots/cpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox CPU page"></a></figure><h3>CPU</h3><p>Total utilization, per-core load, frequency, and temperature.</p></div>
-<div><figure><a href="screenshots/memory.webp"><img src="screenshots/memory.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Memory page"></a></figure><h3>Memory</h3><p>Used, available, and free memory, swap, and zRAM.</p></div>
-<div><figure><a href="screenshots/gpu.webp"><img src="screenshots/gpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox GPU page"></a></figure><h3>GPU</h3><p>Utilization, temperature, power, and dedicated memory, where available.</p></div>
-<div><figure><a href="screenshots/disk.webp"><img src="screenshots/disk.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Disk page"></a></figure><h3>Disk</h3><p>Space used and available per mounted storage device.</p></div>
-<div><figure><a href="screenshots/network.webp"><img src="screenshots/network.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Network page"></a></figure><h3>Network</h3><p>Link state, download and upload rate, and totals per Wi-Fi and Ethernet interface.</p></div>
-<div><figure><a href="screenshots/battery.webp"><img src="screenshots/battery.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Battery page"></a></figure><h3>Battery</h3><p>Charge, health, power, and charge cycles, where available.</p></div>
-</div>
-<h3 class="sub">Compact Mode and Settings</h3>
-<div class="grid shots">
-<div class="wide"><figure><a href="screenshots/compact-horizontal.webp"><img src="screenshots/compact-horizontal.webp" width="1318" height="155" loading="lazy" decoding="async" alt="Argivox compact mode, horizontal layout"></a></figure><h3>Compact Mode, horizontal</h3><p>A small window that shows all cards in one row.</p></div>
-<div><figure><a href="screenshots/compact-vertical.webp"><img src="screenshots/compact-vertical.webp" width="423" height="475" loading="lazy" decoding="async" alt="Argivox compact mode, vertical layout"></a></figure><h3>Compact Mode, vertical</h3><p>The same cards stacked in a narrow window.</p></div>
-<div><figure><a href="screenshots/settings.webp"><img src="screenshots/settings.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox settings panel"></a></figure><h3>Settings</h3><p>Theme, display density, refresh interval of 1, 2, or 5 seconds, graph range, compact layout, and visible overview cards.</p></div>
-<div class="wide"><h3>Limits</h3><p>Process action: End Process (SIGTERM) on own processes only. No per-process network, disk I/O, or GPU data. CPU temperature: k10temp, coretemp, zenpower only.</p></div>
-</div>
-</div>
 </section>
 <section id="contribute">
 <h2>Contributing</h2>
+<div class="duo">
 <div>
-<strong>Build requirements</strong>
+<h3>Build requirements</h3>
 <p>Linux, Git, stable Rust 1.95 or later with Cargo, a C compiler and linker, pkg-config, and GTK 4.12 or later with development files (gtk4-devel on Fedora). Use rustfmt for formatting checks.</p>
 <h3>Build and run</h3>
 <pre tabindex="0"><code>git clone https://github.com/Ndaru244/argivox.git
@@ -301,23 +383,148 @@ cargo run --locked</code></pre>
 <p>Close the application and run these checks.</p>
 <pre tabindex="0"><code>cargo fmt --check
 cargo test --locked --all-targets</code></pre>
+</div>
+<div>
+<h3>Pull requests and reports</h3>
 <p>For a code change, push a branch to your fork and open a pull request. Describe the change, how you tested it, and any checks you skipped. Include a screenshot for visible UI changes.</p>
 <p>For a bug report, include steps to reproduce it, expected and actual behavior, distribution, CPU architecture, desktop environment, display server, and GTK version. Remove personal details from logs. <a href="https://github.com/Ndaru244/argivox/issues">Open an issue</a>.</p>
 <p>For a compatibility report on other systems or hardware, run Argivox, check each view, and open an issue with: distribution and release, kernel, CPU architecture, desktop environment, display server, GTK version, CPU and GPU model, results, and untested items. Remove personal details.</p>
 </div>
+</div>
 </section>
 </main>
-<footer><a href="https://github.com/Ndaru244/argivox/blob/HEAD/LICENSE">MIT License · 2026 Ndaru244</a><a href="https://github.com/Ndaru244/argivox/releases">Release history ↗</a></footer>
-<dialog aria-label="Argivox Overview">
-<form method="dialog"><strong>Overview</strong><button autofocus>Close</button></form>
+<footer><a href="https://github.com/Ndaru244/argivox/blob/HEAD/LICENSE">MIT License · 2026 Ndaru244</a><a href="https://github.com/Ndaru244/argivox/releases">Release history</a></footer>
+<dialog aria-label="Screenshot">
+<form method="dialog"><strong></strong><button autofocus>Close</button></form>
 </dialog>
 <script>
-const nav = document.querySelector("nav")
-if ("ResizeObserver" in window) {
-  new ResizeObserver(() => {
-    document.documentElement.style.setProperty("--nav-height", nav.offsetHeight + "px")
-  }).observe(nav)
+const root = document.documentElement
+const toggle = document.querySelector(".theme-toggle")
+const systemDark = matchMedia("(prefers-color-scheme: dark)")
+const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : systemDark.matches
+function paintToggle() {
+  const next = isDark() ? "light" : "dark"
+  toggle.dataset.next = next
+  toggle.title = `Switch to ${next} theme`
+  toggle.setAttribute("aria-label", toggle.title)
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = isDark() ? "#1c1d1f" : "#f6f6f5"
 }
+toggle.addEventListener("click", () => {
+  root.dataset.theme = isDark() ? "light" : "dark"
+  try {
+    localStorage.setItem("theme", root.dataset.theme)
+  } catch {}
+  paintToggle()
+})
+systemDark.addEventListener("change", paintToggle)
+paintToggle()
+toggle.hidden = false
+if (navigator.clipboard) {
+  const status = document.querySelector(".copied")
+  const template = document.querySelector(".copy-button")
+  const wire = (button, source) => {
+    button.hidden = false
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(source.textContent)
+      } catch {
+        status.textContent = "Copy failed. Select the command and copy it."
+        return
+      }
+      button.classList.add("ok")
+      status.textContent = "Command copied"
+      setTimeout(() => {
+        button.classList.remove("ok")
+        status.textContent = ""
+      }, 2000)
+    })
+  }
+  for (const block of document.querySelectorAll("pre")) {
+    const box = document.createElement("div")
+    const button = template.cloneNode(true)
+    box.className = "code"
+    block.before(box)
+    box.append(block, button)
+    wire(button, block)
+  }
+  wire(template, template.previousElementSibling)
+}
+const bar = document.querySelector("nav")
+const menuButton = document.querySelector(".menu")
+function setMenu(open) {
+  bar.classList.toggle("open", open)
+  menuButton.setAttribute("aria-expanded", open)
+  menuButton.textContent = open ? "Close" : "Menu"
+}
+menuButton.addEventListener("click", () => setMenu(!bar.classList.contains("open")))
+bar.addEventListener("click", event => {
+  if (event.target.closest(".links a")) setMenu(false)
+})
+document.addEventListener("click", event => {
+  if (!bar.contains(event.target)) setMenu(false)
+})
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !bar.classList.contains("open")) return
+  setMenu(false)
+  menuButton.focus()
+})
+menuButton.hidden = false
+root.classList.add("nav-ready")
+const showcase = document.querySelector(".showcase")
+const menu = [...document.querySelectorAll('.links a[href^="#"]')]
+const heroFigure = document.querySelector("header figure")
+const signals = document.querySelectorAll(".signal svg")
+const items = [...showcase.querySelectorAll(".item")]
+const screenLink = showcase.querySelector(".screen a")
+const screenImage = screenLink.querySelector("img")
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
+function distance(item) {
+  const box = item.querySelector(".copy").getBoundingClientRect()
+  return Math.abs((box.top + box.bottom) / 2 - innerHeight / 2)
+}
+function sync() {
+  const current = items.reduce((best, item) => distance(item) < distance(best) ? item : best)
+  if (current.classList.contains("active")) return
+  items.forEach(item => item.classList.toggle("active", item === current))
+  const image = current.querySelector("img")
+  screenLink.href = screenImage.src = image.getAttribute("src")
+  screenImage.alt = image.alt
+  if (!reducedMotion.matches) screenImage.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 220 })
+  const next = items[items.indexOf(current) + 1]
+  if (next && screenLink.offsetParent) new Image().src = next.querySelector("img").getAttribute("src")
+}
+function move() {
+  const current = menu.filter(link => document.querySelector(link.hash).getBoundingClientRect().top < innerHeight / 3).at(-1)
+  for (const link of menu) {
+    if (link === current) link.setAttribute("aria-current", "true")
+    else link.removeAttribute("aria-current")
+  }
+  const still = reducedMotion.matches
+  heroFigure.style.translate = still ? "" : `0 ${Math.min(scrollY, 600) * .08}px`
+  const depth = still ? 0 : scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)
+  signals.forEach((line, i) => line.style.translate = `0 ${depth * (i ? 48 : 24)}px`)
+}
+move()
+addEventListener("scroll", move, { passive: true })
+addEventListener("resize", move)
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      entry.target.classList.add("shown")
+      observer.unobserve(entry.target)
+    }
+  })
+  for (const block of document.querySelectorAll("section h2, .hardware, .compact, .duo > div")) {
+    if (block.getBoundingClientRect().top < innerHeight) continue
+    block.classList.add("reveal")
+    observer.observe(block)
+  }
+}
+showcase.classList.add("live")
+sync()
+addEventListener("scroll", sync, { passive: true })
+addEventListener("resize", sync)
 const preview = document.querySelector("dialog")
 if (preview.showModal) {
   const full = document.createElement("img")
@@ -327,29 +534,17 @@ if (preview.showModal) {
     link.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
       event.preventDefault()
-      const thumb = link.closest("figure").querySelector("img")
+      const alt = link.querySelector("img").alt
       full.src = link.href
-      full.alt = thumb.alt
-      preview.setAttribute("aria-label", thumb.alt)
-      preview.querySelector("strong").textContent = thumb.alt.replace(/^Argivox /, "")
+      full.alt = alt
+      preview.setAttribute("aria-label", alt)
+      preview.querySelector("strong").textContent = alt.replace(/^Argivox /, "").split(" showing ")[0]
       preview.showModal()
     })
   }
   preview.addEventListener("click", event => {
     if (event.target === preview) preview.close()
   })
-}
-if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue
-      entry.target.classList.add("reveal")
-      observer.unobserve(entry.target)
-    }
-  })
-  for (const item of document.querySelectorAll("h2, .grid > div")) {
-    if (item.getBoundingClientRect().top >= innerHeight) observer.observe(item)
-  }
 }
 </script>
 </html>
