@@ -99,7 +99,7 @@ nav a:hover { text-decoration: underline }
 .theme { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer }
 .theme:hover { background: var(--surface) }
 .theme[hidden] { display: none }
-.signal { position: fixed; inset: auto 0 0; height: 140px; z-index: -1; overflow: hidden; pointer-events: none; opacity: .22 }
+.signal { position: fixed; inset: auto 0 0; height: 80px; z-index: -1; overflow: hidden; pointer-events: none; opacity: .14 }
 .signal svg { position: absolute; left: 0; bottom: 0; width: 200%; height: 100% }
 .signal svg + svg { opacity: .5 }
 .signal path { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke }
@@ -116,6 +116,7 @@ header p { margin-top: 16px; font-size: 1.15rem; max-width: 58ch }
 .button { padding: 11px 20px; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none }
 .button:hover { text-decoration: underline }
 header .meta { margin-top: 12px; font-size: .9rem }
+header .next { margin-top: 4px; max-width: 72ch }
 figure img { display: block; width: 100%; height: auto }
 figure > a { display: block; cursor: zoom-in }
 header figure { margin-top: 40px }
@@ -129,7 +130,7 @@ h2 + * { margin-top: 28px }
 .hint { margin-top: 8px; font-size: .9rem }
 @media (min-width: 781px) {
   .showcase.live { grid-template-columns: 280px minmax(0, 1fr); gap: 24px; margin-top: 0 }
-  .live .item { display: flow-root; min-height: 60vh; margin: 0 }
+  .live .item { display: flow-root; min-height: 45vh; margin: 0 }
   .live .item:last-child .copy { margin-bottom: calc(30vh - 80px) }
   .live .copy { position: sticky; top: calc(50vh - 56px); margin-top: calc(30vh - 56px); padding: 16px; border: 1px solid transparent; border-radius: 8px }
   .live .item.active .copy { background: var(--surface); border-color: var(--line) }
@@ -140,6 +141,10 @@ h2 + * { margin-top: 28px }
   .screen figure { width: 100% }
   .screen img { width: auto; max-width: 100%; max-height: 60vh; margin: 0 auto }
 }
+.hardware { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line) }
+.hardware > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; margin-top: 16px }
+.hardware h4 { margin: 8px 0 0; font-size: 1rem }
+.hardware p { font-size: .9rem }
 .compact { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px 48px; margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); align-items: start }
 .compact > div:last-child:not(:first-child) { display: grid; gap: 16px }
 .compact .narrow { width: min(100%, 320px) }
@@ -161,6 +166,7 @@ dialog form { display: flex; align-items: center; justify-content: space-between
 dialog button { font: inherit; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent); cursor: pointer }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 28px 0; border-top: 1px solid var(--line); font-size: .9rem }
 @media (max-width: 780px) {
+  .hardware > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px }
   .links { order: 1; width: 100% }
   .compact, .duo { grid-template-columns: minmax(0, 1fr) }
   .hint { display: block }
@@ -216,6 +222,7 @@ section { scroll-margin-top: 81px }
 <a href="#manual">Install from tar.gz</a>
 </div>
 <p class="meta">Version 0.2.0 · x86_64 · MIT license</p>
+<p class="meta next">After downloading, run <code>dnf install ./argivox-0.2.0-1.fc45.x86_64.rpm</code> as an administrator. <a href="#install">Installation steps</a></p>
 <figure><a href="screenshots/overview.webp"><img src="screenshots/overview.webp" width="988" height="689" fetchpriority="high" alt="Argivox Overview showing CPU, memory, GPU, disk, network and battery graphs above a list of apps ranked by CPU usage"></a></figure>
 </header>
 <section id="features">
@@ -237,48 +244,6 @@ section { scroll-margin-top: 81px }
 </div>
 <figure><a href="screenshots/processes.webp"><img src="screenshots/processes.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Processes page"></a></figure>
 </div>
-<div class="item" id="view-cpu">
-<div class="copy">
-<h3>CPU</h3>
-<p>Total utilization, per-core load, frequency, and temperature.</p>
-</div>
-<figure><a href="screenshots/cpu.webp"><img src="screenshots/cpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox CPU page"></a></figure>
-</div>
-<div class="item" id="view-memory">
-<div class="copy">
-<h3>Memory</h3>
-<p>Used, available, and free memory, swap, and zRAM.</p>
-</div>
-<figure><a href="screenshots/memory.webp"><img src="screenshots/memory.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Memory page"></a></figure>
-</div>
-<div class="item" id="view-gpu">
-<div class="copy">
-<h3>GPU</h3>
-<p>Utilization, temperature, power, and dedicated memory, where available.</p>
-</div>
-<figure><a href="screenshots/gpu.webp"><img src="screenshots/gpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox GPU page"></a></figure>
-</div>
-<div class="item" id="view-disk">
-<div class="copy">
-<h3>Disk</h3>
-<p>Space used and available per mounted storage device.</p>
-</div>
-<figure><a href="screenshots/disk.webp"><img src="screenshots/disk.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Disk page"></a></figure>
-</div>
-<div class="item" id="view-network">
-<div class="copy">
-<h3>Network</h3>
-<p>Link state, download and upload rate, and totals per Wi-Fi and Ethernet interface.</p>
-</div>
-<figure><a href="screenshots/network.webp"><img src="screenshots/network.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Network page"></a></figure>
-</div>
-<div class="item" id="view-battery">
-<div class="copy">
-<h3>Battery</h3>
-<p>Charge, health, power, and charge cycles, where available.</p>
-</div>
-<figure><a href="screenshots/battery.webp"><img src="screenshots/battery.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Battery page"></a></figure>
-</div>
 <div class="item" id="view-settings">
 <div class="copy">
 <h3>Settings</h3>
@@ -289,6 +254,41 @@ section { scroll-margin-top: 81px }
 </div>
 <div class="screen">
 <figure><a href="screenshots/apps.webp"><img src="screenshots/apps.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Apps page"></a></figure>
+</div>
+</div>
+<div class="hardware">
+<h3>Hardware</h3>
+<div>
+<div id="view-cpu">
+<figure><a href="screenshots/cpu.webp"><img src="screenshots/cpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox CPU page"></a></figure>
+<h4>CPU</h4>
+<p>Total utilization, per-core load, frequency, and temperature.</p>
+</div>
+<div id="view-memory">
+<figure><a href="screenshots/memory.webp"><img src="screenshots/memory.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Memory page"></a></figure>
+<h4>Memory</h4>
+<p>Used, available, and free memory, swap, and zRAM.</p>
+</div>
+<div id="view-gpu">
+<figure><a href="screenshots/gpu.webp"><img src="screenshots/gpu.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox GPU page"></a></figure>
+<h4>GPU</h4>
+<p>Utilization, temperature, power, and dedicated memory, where available.</p>
+</div>
+<div id="view-disk">
+<figure><a href="screenshots/disk.webp"><img src="screenshots/disk.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Disk page"></a></figure>
+<h4>Disk</h4>
+<p>Space used and available per mounted storage device.</p>
+</div>
+<div id="view-network">
+<figure><a href="screenshots/network.webp"><img src="screenshots/network.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Network page"></a></figure>
+<h4>Network</h4>
+<p>Link state, download and upload rate, and totals per Wi-Fi and Ethernet interface.</p>
+</div>
+<div id="view-battery">
+<figure><a href="screenshots/battery.webp"><img src="screenshots/battery.webp" width="988" height="689" loading="lazy" decoding="async" alt="Argivox Battery page"></a></figure>
+<h4>Battery</h4>
+<p>Charge, health, power, and charge cycles, where available.</p>
+</div>
 </div>
 </div>
 <div class="compact">
@@ -440,7 +440,7 @@ if ("IntersectionObserver" in window) {
       observer.unobserve(entry.target)
     }
   })
-  for (const block of document.querySelectorAll("section h2, .compact, .duo > div")) {
+  for (const block of document.querySelectorAll("section h2, .hardware, .compact, .duo > div")) {
     if (block.getBoundingClientRect().top < innerHeight) continue
     block.classList.add("reveal")
     observer.observe(block)
