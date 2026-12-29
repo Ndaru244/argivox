@@ -99,6 +99,16 @@ nav a:hover { text-decoration: underline }
 .theme { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer }
 .theme:hover { background: var(--surface) }
 .theme[hidden] { display: none }
+.signal { position: fixed; inset: auto 0 0; height: 140px; z-index: -1; overflow: hidden; pointer-events: none; opacity: .22 }
+.signal svg { position: absolute; left: 0; bottom: 0; width: 200%; height: 100% }
+.signal svg + svg { opacity: .5 }
+.signal path { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke }
+.moving .signal svg { animation: flow 48s linear infinite }
+.moving .signal svg + svg { animation-duration: 80s }
+.paused .signal svg { animation-play-state: paused }
+@keyframes flow { to { transform: translateX(-50%) } }
+.motion-toggle .play, .motion-toggle[data-state="paused"] .pause { display: none }
+.motion-toggle[data-state="paused"] .play { display: block }
 .brand { margin-right: auto; display: flex; align-items: center; gap: 10px; font-weight: 700 }
 .links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 24px }
 header { padding: clamp(40px, 7vw, 88px) 0 clamp(48px, 7vw, 88px) }
@@ -163,6 +173,10 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   .button { width: 100%; text-align: center }
 }
 </style>
+<div class="signal" aria-hidden="true">
+<svg viewBox="0 0 2400 100" preserveAspectRatio="none"><path d="M0 92H140C160 92 164 88 172 74L192 30Q200 18 208 30L228 74C236 88 240 92 260 92H620C640 92 644 88 652 74L672 58Q680 46 688 58L708 74C716 88 720 92 740 92H940C960 92 964 88 972 74L992 44Q1000 32 1008 44L1028 74C1036 88 1040 92 1060 92H1340C1360 92 1364 88 1372 74L1392 30Q1400 18 1408 30L1428 74C1436 88 1440 92 1460 92H1820C1840 92 1844 88 1852 74L1872 58Q1880 46 1888 58L1908 74C1916 88 1920 92 1940 92H2140C2160 92 2164 88 2172 74L2192 44Q2200 32 2208 44L2228 74C2236 88 2240 92 2260 92H2400"/></svg>
+<svg viewBox="0 0 2400 100" preserveAspectRatio="none"><path d="M0 96H360C380 96 384 92 392 78L412 68Q420 56 428 68L448 78C456 92 460 96 480 96H780C800 96 804 92 812 78L832 42Q840 30 848 42L868 78C876 92 880 96 900 96H1560C1580 96 1584 92 1592 78L1612 68Q1620 56 1628 68L1648 78C1656 92 1660 96 1680 96H1980C2000 96 2004 92 2012 78L2032 42Q2040 30 2048 42L2068 78C2076 92 2080 96 2100 96H2400"/></svg>
+</div>
 <nav aria-label="Main">
 <a class="brand" href="#overview"><img src="argivox.png" width="32" height="32" alt="">Argivox</a>
 <div class="links">
@@ -171,7 +185,11 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
 <a href="#contribute">Contributing</a>
 <a href="https://github.com/Ndaru244/argivox">GitHub</a>
 </div>
-<button class="theme" type="button" hidden>
+<button class="theme motion-toggle" type="button" hidden>
+<svg class="pause" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg>
+<svg class="play" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5v14l12-7Z"/></svg>
+</button>
+<button class="theme theme-toggle" type="button" hidden>
 <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.600 6.400 19 5"/></svg>
 <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></svg>
 </button>
@@ -344,7 +362,7 @@ cargo test --locked --all-targets</code></pre>
 </dialog>
 <script>
 const root = document.documentElement
-const toggle = document.querySelector(".theme")
+const toggle = document.querySelector(".theme-toggle")
 const systemDark = matchMedia("(prefers-color-scheme: dark)")
 const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : systemDark.matches
 function paintToggle() {
@@ -364,6 +382,28 @@ toggle.addEventListener("click", () => {
 systemDark.addEventListener("change", paintToggle)
 paintToggle()
 toggle.hidden = false
+const motionToggle = document.querySelector(".motion-toggle")
+const lessMotion = matchMedia("(prefers-reduced-motion: reduce)")
+function paintMotion() {
+  const paused = root.classList.contains("paused")
+  motionToggle.dataset.state = paused ? "paused" : "moving"
+  motionToggle.title = `${paused ? "Play" : "Pause"} background animation`
+  motionToggle.setAttribute("aria-label", motionToggle.title)
+  motionToggle.hidden = lessMotion.matches
+  root.classList.toggle("moving", !lessMotion.matches)
+}
+motionToggle.addEventListener("click", () => {
+  const paused = root.classList.toggle("paused")
+  try {
+    localStorage.setItem("motion", paused ? "paused" : "moving")
+  } catch {}
+  paintMotion()
+})
+try {
+  root.classList.toggle("paused", localStorage.getItem("motion") === "paused")
+} catch {}
+lessMotion.addEventListener("change", paintMotion)
+paintMotion()
 const showcase = document.querySelector(".showcase")
 const items = [...showcase.querySelectorAll(".item")]
 const screenLink = showcase.querySelector(".screen a")
