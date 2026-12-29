@@ -173,9 +173,15 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
 }
 .links a { background: linear-gradient(var(--accent), var(--accent)) left bottom 4px / 0 2px no-repeat }
 .links a:hover, .links a[aria-current] { background-size: 100% 2px; text-decoration: none }
-@media (min-width: 781px) {
-  nav { position: sticky; top: 0; z-index: 10; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax -1px) }
-  section { scroll-margin-top: 81px }
+nav { position: sticky; top: 0; z-index: 10; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax -1px) }
+section { scroll-margin-top: 81px }
+@media (max-width: 380px) {
+  .links { gap: 0 8px; font-size: .85rem }
+}
+@media (max-width: 780px) {
+  nav { gap: 0 16px; padding: 8px 0 0 }
+  .links { justify-content: space-between; gap: 0 12px }
+  section { scroll-margin-top: 108px }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
