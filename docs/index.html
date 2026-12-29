@@ -110,16 +110,22 @@ nav a:hover { text-decoration: underline }
 }
 .brand { margin-right: auto; display: flex; align-items: center; gap: 10px; font-weight: 700 }
 .links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 24px }
-header { padding: clamp(40px, 7vw, 88px) 0 clamp(48px, 7vw, 88px) }
+header { padding: clamp(24px, 5vh, 72px) 0 clamp(48px, 7vw, 88px) }
 header p { margin-top: 16px; font-size: 1.15rem; max-width: 58ch }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 28px }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 20px }
+.actions a, footer a { display: inline-flex; align-items: center; min-height: 44px }
+.actions .button { justify-content: center }
+.skip { position: absolute; left: 8px; top: -100px; z-index: 20; padding: 12px 16px; border-radius: 6px; background: var(--accent); color: var(--on-accent) }
+.skip:focus { top: 8px }
+main { scroll-margin-top: 108px }
+main:focus { outline: none }
 .button { padding: 11px 20px; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none }
 .button:hover { text-decoration: underline }
 header .meta { margin-top: 12px; font-size: .9rem }
 header .next { margin-top: 4px; max-width: 72ch }
 figure img { display: block; width: 100%; height: auto }
 figure > a { display: block; cursor: zoom-in }
-header figure { margin-top: 40px }
+header figure { margin-top: 24px }
 figcaption { margin-top: 8px; font-size: .9rem }
 section { padding: clamp(40px, 6vw, 72px) 0; border-top: 1px solid var(--line) }
 h2 + * { margin-top: 28px }
@@ -164,7 +170,7 @@ dialog::backdrop { background: #000c }
 dialog img { display: block; width: min(94vw, 988px); height: auto; max-height: 82dvh; object-fit: contain }
 dialog form { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 16px }
 dialog button { font: inherit; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent); cursor: pointer }
-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 28px 0; border-top: 1px solid var(--line); font-size: .9rem }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 16px 0; border-top: 1px solid var(--line); font-size: .9rem }
 @media (max-width: 780px) {
   .hardware > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px }
   .links { order: 1; width: 100% }
@@ -196,6 +202,7 @@ section { scroll-margin-top: 81px }
   .reveal.shown { opacity: 1; translate: 0 0; transition: opacity .4s ease, translate .4s ease }
 }
 </style>
+<a class="skip" href="#content">Skip to content</a>
 <div class="signal" aria-hidden="true">
 <svg viewBox="0 0 2400 100" preserveAspectRatio="none"><path d="M0 92H140C160 92 164 88 172 74L192 30Q200 18 208 30L228 74C236 88 240 92 260 92H620C640 92 644 88 652 74L672 58Q680 46 688 58L708 74C716 88 720 92 740 92H940C960 92 964 88 972 74L992 44Q1000 32 1008 44L1028 74C1036 88 1040 92 1060 92H1340C1360 92 1364 88 1372 74L1392 30Q1400 18 1408 30L1428 74C1436 88 1440 92 1460 92H1820C1840 92 1844 88 1852 74L1872 58Q1880 46 1888 58L1908 74C1916 88 1920 92 1940 92H2140C2160 92 2164 88 2172 74L2192 44Q2200 32 2208 44L2228 74C2236 88 2240 92 2260 92H2400"/></svg>
 <svg viewBox="0 0 2400 100" preserveAspectRatio="none"><path d="M0 96H360C380 96 384 92 392 78L412 68Q420 56 428 68L448 78C456 92 460 96 480 96H780C800 96 804 92 812 78L832 42Q840 30 848 42L868 78C876 92 880 96 900 96H1560C1580 96 1584 92 1592 78L1612 68Q1620 56 1628 68L1648 78C1656 92 1660 96 1680 96H1980C2000 96 2004 92 2012 78L2032 42Q2040 30 2048 42L2068 78C2076 92 2080 96 2100 96H2400"/></svg>
@@ -213,7 +220,7 @@ section { scroll-margin-top: 81px }
 <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></svg>
 </button>
 </nav>
-<main>
+<main id="content" tabindex="-1">
 <header id="overview">
 <h1>See which apps are using your Linux machine</h1>
 <p>Argivox is a GTK4 system monitor. It graphs CPU, memory, GPU, disk, network, and battery, and lists usage by app and by process.</p>
@@ -226,7 +233,7 @@ section { scroll-margin-top: 81px }
 <figure><a href="screenshots/overview.webp"><img src="screenshots/overview.webp" width="988" height="689" fetchpriority="high" alt="Argivox Overview showing CPU, memory, GPU, disk, network and battery graphs above a list of apps ranked by CPU usage"></a></figure>
 </header>
 <section id="features">
-<h2>What you can check</h2>
+<h2>Views</h2>
 <p class="hint">Tap a screenshot to enlarge it.</p>
 <div class="showcase">
 <div>
