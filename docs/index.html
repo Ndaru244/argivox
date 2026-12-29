@@ -171,6 +171,18 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
 @media (max-width: 420px) {
   .button { width: 100%; text-align: center }
 }
+.links a { background: linear-gradient(var(--accent), var(--accent)) left bottom 4px / 0 2px no-repeat }
+.links a:hover, .links a[aria-current] { background-size: 100% 2px; text-decoration: none }
+@media (min-width: 781px) {
+  nav { position: sticky; top: 0; z-index: 10; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax -1px) }
+  section { scroll-margin-top: 81px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth }
+  .links a { transition: background-size .25s ease }
+  .reveal { opacity: 0; translate: 0 16px }
+  .reveal.shown { opacity: 1; translate: 0 0; transition: opacity .4s ease, translate .4s ease }
+}
 </style>
 <div class="signal" aria-hidden="true">
 <svg viewBox="0 0 2400 100" preserveAspectRatio="none"><path d="M0 92H140C160 92 164 88 172 74L192 30Q200 18 208 30L228 74C236 88 240 92 260 92H620C640 92 644 88 652 74L672 58Q680 46 688 58L708 74C716 88 720 92 740 92H940C960 92 964 88 972 74L992 44Q1000 32 1008 44L1028 74C1036 88 1040 92 1060 92H1340C1360 92 1364 88 1372 74L1392 30Q1400 18 1408 30L1428 74C1436 88 1440 92 1460 92H1820C1840 92 1844 88 1852 74L1872 58Q1880 46 1888 58L1908 74C1916 88 1920 92 1940 92H2140C2160 92 2164 88 2172 74L2192 44Q2200 32 2208 44L2228 74C2236 88 2240 92 2260 92H2400"/></svg>
@@ -378,6 +390,9 @@ systemDark.addEventListener("change", paintToggle)
 paintToggle()
 toggle.hidden = false
 const showcase = document.querySelector(".showcase")
+const menu = [...document.querySelectorAll('.links a[href^="#"]')]
+const heroFigure = document.querySelector("header figure")
+const signals = document.querySelectorAll(".signal svg")
 const items = [...showcase.querySelectorAll(".item")]
 const screenLink = showcase.querySelector(".screen a")
 const screenImage = screenLink.querySelector("img")
@@ -396,6 +411,34 @@ function sync() {
   if (!reducedMotion.matches) screenImage.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 220 })
   const next = items[items.indexOf(current) + 1]
   if (next && screenLink.offsetParent) new Image().src = next.querySelector("img").getAttribute("src")
+}
+function move() {
+  const current = menu.filter(link => document.querySelector(link.hash).getBoundingClientRect().top < innerHeight / 3).at(-1)
+  for (const link of menu) {
+    if (link === current) link.setAttribute("aria-current", "true")
+    else link.removeAttribute("aria-current")
+  }
+  const still = reducedMotion.matches
+  heroFigure.style.translate = still ? "" : `0 ${Math.min(scrollY, 600) * .08}px`
+  const depth = still ? 0 : scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)
+  signals.forEach((line, i) => line.style.translate = `0 ${depth * (i ? 48 : 24)}px`)
+}
+move()
+addEventListener("scroll", move, { passive: true })
+addEventListener("resize", move)
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      entry.target.classList.add("shown")
+      observer.unobserve(entry.target)
+    }
+  })
+  for (const block of document.querySelectorAll("section h2, .compact, .duo > div")) {
+    if (block.getBoundingClientRect().top < innerHeight) continue
+    block.classList.add("reveal")
+    observer.observe(block)
+  }
 }
 showcase.classList.add("live")
 sync()
