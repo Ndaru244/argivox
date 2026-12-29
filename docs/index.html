@@ -92,9 +92,6 @@ h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); max-width: 19ch; letter-spacing: -.0
 h2 { font-size: clamp(1.5rem, 3vw, 2rem) }
 h3 { font-size: 1.1rem }
 p, dd, figcaption { color: var(--muted) }
-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 14px 0; border-bottom: 1px solid var(--line) }
-nav a { display: inline-block; padding: 10px 0; color: var(--text); text-decoration: none }
-nav a:hover { text-decoration: underline }
 .theme[data-next="dark"] .sun, .theme[data-next="light"] .moon { display: none }
 .theme { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer }
 .theme:hover { background: var(--surface) }
@@ -108,8 +105,6 @@ nav a:hover { text-decoration: underline }
   .signal svg { animation: flow 48s linear infinite }
   .signal svg + svg { animation-duration: 80s }
 }
-.brand { margin-right: auto; display: flex; align-items: center; gap: 10px; font-weight: 700 }
-.links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 24px }
 header { padding: clamp(24px, 5vh, 72px) 0 clamp(48px, 7vw, 88px) }
 header p { margin-top: 16px; font-size: 1.15rem; max-width: 58ch }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 20px }
@@ -117,7 +112,6 @@ header p { margin-top: 16px; font-size: 1.15rem; max-width: 58ch }
 .actions .button { justify-content: center }
 .skip { position: absolute; left: 8px; top: -100px; z-index: 20; padding: 12px 16px; border-radius: 6px; background: var(--accent); color: var(--on-accent) }
 .skip:focus { top: 8px }
-main { scroll-margin-top: 108px }
 main:focus { outline: none }
 .button { padding: 11px 20px; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none }
 .button:hover { text-decoration: underline }
@@ -184,7 +178,6 @@ dialog button { font: inherit; min-height: 44px; padding: 0 8px; border: 0; back
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 16px 0; border-top: 1px solid var(--line); font-size: .9rem }
 @media (max-width: 780px) {
   .hardware > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px }
-  .links { order: 1; width: 100% }
   .compact, .duo { grid-template-columns: minmax(0, 1fr) }
   .hint { display: block }
   dialog img { width: 760px; max-width: none; max-height: none }
@@ -194,23 +187,30 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
 @media (max-width: 420px) {
   .button { width: 100%; text-align: center }
 }
-.links a { background: linear-gradient(var(--accent), var(--accent)) left bottom 4px / 0 2px no-repeat }
-.links a:hover, .links a[aria-current] { background-size: 100% 2px; text-decoration: none }
-nav { position: sticky; top: 0; z-index: 10; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax -1px) }
-section { scroll-margin-top: 81px }
-@media (max-width: 380px) {
-  .links { gap: 0 8px; font-size: .85rem }
-}
-@media (max-width: 780px) {
-  nav { gap: 0 16px; padding: 8px 0 0 }
-  .links { justify-content: space-between; gap: 0 12px }
-  section { scroll-margin-top: 108px }
-}
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
-  .links a { transition: background-size .25s ease }
   .reveal { opacity: 0; translate: 0 16px }
   .reveal.shown { opacity: 1; translate: 0 0; transition: opacity .4s ease, translate .4s ease }
+}
+nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 8px; padding: 10px 0; background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax -1px) }
+nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); text-decoration: none }
+.brand { margin-right: auto; gap: 10px; font-weight: 700; font-size: 1.05rem }
+.links { display: flex; gap: 4px }
+.links a { padding: 0 14px; border-radius: 6px }
+.links a:hover, .links a[aria-current] { background: var(--surface); color: var(--text) }
+.links a[aria-current] { font-weight: 700 }
+nav .get { padding: 0 16px; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 700 }
+nav .get:hover { color: var(--on-accent); text-decoration: underline }
+.menu { display: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer }
+.menu:hover { background: var(--surface) }
+main, section { scroll-margin-top: 65px }
+@media (max-width: 780px) {
+  nav { flex-wrap: wrap }
+  nav .get { display: none }
+  .links { order: 1; width: 100%; flex-wrap: wrap }
+  .nav-ready .menu:not([hidden]) { display: inline-flex; align-items: center }
+  .nav-ready .links { display: none; flex-direction: column; padding-top: 8px; border-top: 1px solid var(--line) }
+  .nav-ready nav.open .links { display: flex }
 }
 </style>
 <a class="skip" href="#content">Skip to content</a>
@@ -220,16 +220,18 @@ section { scroll-margin-top: 81px }
 </div>
 <nav aria-label="Main">
 <a class="brand" href="#overview"><img src="argivox.png" width="32" height="32" alt="">Argivox</a>
-<div class="links">
+<div class="links" id="menu">
 <a href="#features">Views</a>
 <a href="#install">Installation</a>
 <a href="#contribute">Contributing</a>
 <a href="https://github.com/Ndaru244/argivox">GitHub</a>
 </div>
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu" hidden>Menu</button>
 <button class="theme theme-toggle" type="button" hidden>
 <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.600 6.400 19 5"/></svg>
 <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></svg>
 </button>
+<a class="get" href="https://github.com/Ndaru244/argivox/releases/download/v0.2.0/argivox-0.2.0-1.fc45.x86_64.rpm">Download</a>
 </nav>
 <main id="content" tabindex="-1">
 <header id="overview">
@@ -447,6 +449,27 @@ if (navigator.clipboard) {
   }
   wire(template, template.previousElementSibling)
 }
+const bar = document.querySelector("nav")
+const menuButton = document.querySelector(".menu")
+function setMenu(open) {
+  bar.classList.toggle("open", open)
+  menuButton.setAttribute("aria-expanded", open)
+  menuButton.textContent = open ? "Close" : "Menu"
+}
+menuButton.addEventListener("click", () => setMenu(!bar.classList.contains("open")))
+bar.addEventListener("click", event => {
+  if (event.target.closest(".links a")) setMenu(false)
+})
+document.addEventListener("click", event => {
+  if (!bar.contains(event.target)) setMenu(false)
+})
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !bar.classList.contains("open")) return
+  setMenu(false)
+  menuButton.focus()
+})
+menuButton.hidden = false
+root.classList.add("nav-ready")
 const showcase = document.querySelector(".showcase")
 const menu = [...document.querySelectorAll('.links a[href^="#"]')]
 const heroFigure = document.querySelector("header figure")
